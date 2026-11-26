@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Embedded Communication Protocols & Hardware Interfacing Masterclass</title>
+  <style>
+    :root {
+      --bg-base: #0A0E1A;
+      --bg-surface: #111827;
+      --bg-surface-elevated: #1F2937;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --border-subtle: #374151;
+      --border-focus: #6366F1;
+      --text-primary: #F9FAFB;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --accent-indigo: #6366F1;
+      --accent-cyan: #06B6D4;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-rose: #F43F5E;
+      --accent-purple: #8B5CF6;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding-bottom: 80px;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Navigation Header */
+    header.sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(10, 14, 26, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+      color: white;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    nav.nav-links {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 0.2rem;
+    }
+
+    nav.nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    nav.nav-links a:hover, nav.nav-links a.active {
+      color: var(--text-primary);
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4.5rem 0 3rem 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 1rem;
+      border-radius: 9999px;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .hero h1 {
+      font-size: 2.85rem;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #FFFFFF 0%, #9CA3AF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      max-width: 820px;
+      margin: 0 auto 2.5rem auto;
+      line-height: 1.7;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.25rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-pill:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-indigo);
+    }
+
+    .stat-number {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    /* Section Styling */
+    section.topic-section {
+      padding: 4rem 0;
+      border-top: 1px solid rgba(55, 65, 81, 0.5);
+    }
+
+    .section-header {
+      margin-bottom: 2.5rem;
+    }
+
+    .section-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-indigo);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 850px;
+      line-height: 1.7;
+    }
+
+    /* Cards & Glassmorphism */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.75rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      margin-bottom: 2rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.4);
+      padding-bottom: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 2rem;
+      }
+    }
+
+    /* Interactive Simulation Canvas / Frames */
+    .simulator-container {
+      background: #060913;
+      border: 1px solid #1E293B;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #1E293B;
+    }
+
+    .btn {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0.55rem 1.15rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: #374151;
+      border-color: #4B5563;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-indigo), #4F46E5);
+      border-color: transparent;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4F46E5, #4338CA);
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--accent-cyan), #0891B2);
+      border-color: transparent;
+      color: white;
+    }
+
+    .btn-cyan:hover {
+      background: linear-gradient(135deg, #0891B2, #0E7490);
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      border-color: transparent;
+      color: white;
+    }
+
+    .btn-emerald:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .control-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: #374151;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
+    }
+
+    input[type="text"], select {
+      background: #1F2937;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent-indigo);
+    }
+
+    /* Waveform & Canvas */
+    canvas.scope-canvas {
+      width: 100%;
+      height: 220px;
+      background: #030712;
+      border: 1px solid #1E293B;
+      border-radius: 8px;
+      display: block;
+    }
+
+    /* Technical Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    table.tech-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    table.tech-table th {
+      background: #1F2937;
+      color: var(--text-primary);
+      padding: 0.85rem 1rem;
+      font-weight: 700;
+      border-bottom: 2px solid #374151;
+      white-space: nowrap;
+    }
+
+    table.tech-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #1F2937;
+      color: var(--text-secondary);
+    }
+
+    table.tech-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+
+    .badge-indigo { background: rgba(99, 102, 241, 0.2); color: #818CF8; border: 1px solid rgba(99, 102, 241, 0.4); }
+    .badge-cyan { background: rgba(6, 182, 212, 0.2); color: #22D3EE; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.2); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-amber { background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-rose { background: rgba(244, 63, 94, 0.2); color: #FB7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+
+    /* Code blocks */
+    pre.code-block {
+      background: #090D16;
+      border: 1px solid #1E293B;
+      border-radius: 8px;
+      padding: 1.15rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: #E2E8F0;
+      line-height: 1.5;
+    }
+
+    .code-comment { color: #64748B; font-style: italic; }
+    .code-keyword { color: #818CF8; font-weight: bold; }
+    .code-type { color: #22D3EE; }
+    .code-func { color: #34D399; }
+    .code-val { color: #FBBF24; }
+    .code-macro { color: #FB7185; }
+
+    /* Alert / Callout Boxes */
+    .callout {
+      border-left: 4px solid var(--accent-indigo);
+      background: rgba(99, 102, 241, 0.08);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+
+    .callout.warning {
+      border-left-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .callout.success {
+      border-left-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .callout.danger {
+      border-left-color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Bit packet visualizer */
+    .bit-stream-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      padding: 1rem 0;
+    }
+
+    .bit-cell {
+      min-width: 52px;
+      height: 70px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0F172A;
+      font-family: var(--font-mono);
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .bit-cell.active-sample {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.5);
+      background: rgba(6, 182, 212, 0.15);
+    }
+
+    .bit-cell .bit-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #F8FAFC;
+    }
+
+    .bit-cell .bit-name {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .bit-cell.start-bit { border-color: var(--accent-amber); background: rgba(245, 158, 11, 0.1); }
+    .bit-cell.stop-bit { border-color: var(--accent-emerald); background: rgba(16, 185, 129, 0.1); }
+    .bit-cell.parity-bit { border-color: var(--accent-purple); background: rgba(139, 92, 246, 0.1); }
+
+    /* Quiz Component */
+    .quiz-card {
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: border-color 0.2s;
+    }
+
+    .quiz-q-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .quiz-q-num {
+      color: var(--accent-indigo);
+      font-family: var(--font-mono);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .quiz-opt {
+      background: #1F2937;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      color: var(--text-secondary);
+    }
+
+    .quiz-opt:hover {
+      background: #2D3748;
+      color: var(--text-primary);
+      border-color: #4B5563;
+    }
+
+    .quiz-opt.correct {
+      background: rgba(16, 185, 129, 0.2) !important;
+      border-color: var(--accent-emerald) !important;
+      color: #A7F3D0 !important;
+      font-weight: 600;
+    }
+
+    .quiz-opt.incorrect {
+      background: rgba(244, 63, 94, 0.2) !important;
+      border-color: var(--accent-rose) !important;
+      color: #FECDD3 !important;
+    }
+
+    .quiz-explanation {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      background: #0B1120;
+      border-left: 3px solid var(--accent-cyan);
+      font-size: 0.85rem;
+      color: #94A3B8;
+      display: none;
+    }
+
+    /* Score gauge */
+    .score-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(6, 182, 212, 0.15));
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 14px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky-header">
+    <a href="#" class="brand-title">
+      <span class="brand-badge">Buses & Hardware</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#serial">UART & SPI & I²C</a>
+      <a href="#can">CAN & CAN FD</a>
+      <a href="#usb-eth">USB & Ethernet</a>
+      <a href="#wireless">Wireless IoT</a>
+      <a href="#conditioning">Signal Conditioning</a>
+      <a href="#motor">Motor Control & H-Bridge</a>
+      <a href="#quiz">15-Q Quiz</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-tag">INDUSTRY-GRADE EMBEDDED ENGINEERING</div>
+      <h1>Communication Protocols & Hardware Interfacing</h1>
+      <p>
+        From electrical transmission lines, clock synchronization, and differential arbitration down to active op-amp conditioning, inductive flyback clamping, and H-bridge motor drives.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <span class="stat-number">8+</span>
+          <span class="stat-label">Buses & Protocols</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-number">4</span>
+          <span class="stat-label">Live Simulators</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-number">5-8 Mbps</span>
+          <span class="stat-label">CAN FD Speeds</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-number">15</span>
+          <span class="stat-label">Technical MCQs</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: SERIAL PROTOCOLS (UART, SPI, I2C) -->
+    <section id="serial" class="topic-section">
+      <div class="section-header">
+        <span class="section-tag">Module 1 • Fundamental Serial Buses</span>
+        <h2 class="section-title">UART, SPI & I²C: Deep Architectural Dive</h2>
+        <p class="section-desc">
+          Every microcontroller communicates with peripheral ICs, sensors, and telemetry channels through synchronous or asynchronous serial protocols. Understanding their physical layer, timing constraints, and protocol overhead is mandatory for reliable firmware design.
+        </p>
+      </div>
+
+      <!-- Comparison Matrix -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📊 Protocol Comparison: UART vs SPI vs I²C</h3>
+          <span class="badge badge-indigo">Bus Trade-Off Matrix</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="tech-table">
+            <thead>
+              <tr>
+                <th>Protocol</th>
+                <th>Wire Count</th>
+                <th>Duplex Mode</th>
+                <th>Clocking</th>
+                <th>Max Typical Speed</th>
+                <th>Multi-Device Topology</th>
+                <th>Overhead & Flow Control</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--text-primary);">UART / USART</strong></td>
+                <td>2 (TX, RX) + GND</td>
+                <td>Full-Duplex</td>
+                <td>Asynchronous (Pre-agreed baud)</td>
+                <td>115.2 kbps – 921.6 kbps (up to 4+ Mbps with DMA)</td>
+                <td>Point-to-Point (RS-485 converts to multi-drop)</td>
+                <td>~20% (1 start, 1-2 stop, optional parity); RTS/CTS hardware flow</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--text-primary);">SPI</strong></td>
+                <td>4 (MOSI, MISO, SCK, CS/SS)</td>
+                <td>Full-Duplex</td>
+                <td>Synchronous (Master clock SCK)</td>
+                <td>10 MHz – 80+ MHz (limited by board trace capacitance)</td>
+                <td>1 Master, Multiple Slaves (Requires dedicated CS per slave or daisy chain)</td>
+                <td>Near 0% (Raw byte streaming, no addressing or ACK packets in hardware)</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--text-primary);">I²C</strong></td>
+                <td>2 (SDA, SCL) + Pull-ups</td>
+                <td>Half-Duplex</td>
+                <td>Synchronous (Clock stretching supported)</td>
+                <td>100 kHz (Standard), 400 kHz (Fast), 1 MHz (Fast+), 3.4 MHz (High Speed)</td>
+                <td>Multi-Master & Multi-Slave (7-bit or 10-bit software addressing)</td>
+                <td>~25-30% (START, 7-bit ADDR, R/W, 9th-bit ACK/NACK, STOP conditions)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive UART Packet Generator -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">⚡ Interactive UART Frame & 16× Baud Oversampling Simulator</h3>
+          <span class="badge badge-cyan">Physical Layer</span>
+        </div>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.92rem;">
+          Type any ASCII character to inspect its 10-bit asynchronous UART physical packet frame (<strong>1 Start Bit [LOW], 8 Data Bits [LSB first], 1 Optional Parity, 1 Stop Bit [HIGH]</strong>).
+          In hardware, the MCU receiver uses a <strong>16× oversampling clock</strong> to detect the falling edge of the Start bit and sample the true bit value at the center (ticks 7, 8, 9) with majority voting to reject noise.
+        </p>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label class="control-label">ASCII Input Character:</label>
+            <input type="text" id="uartCharInput" maxlength="1" value="A" style="width: 60px; text-align: center; font-weight: bold; font-size: 1.1rem;">
+          </div>
+          <div class="control-group">
+            <label class="control-label">Baud Rate:</label>
+            <select id="uartBaudSelect">
+              <option value="9600">9600 baud (T_bit = 104.16 µs)</option>
+              <option value="115200" selected>115200 baud (T_bit = 8.68 µs)</option>
+              <option value="921600">921600 baud (T_bit = 1.08 µs)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label">Parity Mode:</label>
+            <select id="uartParitySelect">
+              <option value="none" selected>None (8N1)</option>
+              <option value="even">Even Parity</option>
+              <option value="odd">Odd Parity</option>
+            </select>
+          </div>
+          <button class="btn btn-cyan btn-sm" onclick="stepUartSample()">▶ Step 16× Sampling Clock</button>
+          <button class="btn btn-sm" onclick="resetUartSim()">Reset</button>
+        </div>
+
+        <div class="simulator-container">
+          <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan);">
+            <span id="uartHexDisplay">Character: 'A' (ASCII 0x41 / Binary: 01000001b)</span>
+            <span id="uartTimingDisplay">Bit Duration: 8.68 µs</span>
+          </div>
+
+          <div class="bit-stream-wrapper" id="uartFrameDisplay">
+            <!-- Dynamically populated bit cells -->
+          </div>
+
+          <div style="margin-top: 1rem; padding: 0.75rem; background: #0B1120; border-radius: 6px; font-size: 0.82rem; color: #94A3B8; font-family: var(--font-mono);">
+            <span style="color:var(--accent-amber); font-weight:bold;">16× Receiver Engine Status:</span>
+            <span id="uartSampleStatus">Receiver idling on high line (1). Click "Step 16× Sampling Clock" to advance through the oversampling sequence.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPI CPOL / CPHA Interactive Waveform -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🔄 SPI 4-Modes (CPOL & CPHA) Timing</h3>
+            <span class="badge badge-emerald">Bus Synchronization</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            SPI has no formal standard, relying on 4 configuration modes defined by <strong>CPOL (Clock Polarity)</strong> and <strong>CPHA (Clock Phase)</strong>. Mismatched modes between MCU and Sensor cause bit shifts and garbage telemetry!
+          </p>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <label class="control-label">SPI Mode:</label>
+              <select id="spiModeSelect" onchange="updateSpiDiagram()">
+                <option value="0" selected>Mode 0 (CPOL=0, CPHA=0) [Most Common]</option>
+                <option value="1">Mode 1 (CPOL=0, CPHA=1)</option>
+                <option value="2">Mode 2 (CPOL=1, CPHA=0)</option>
+                <option value="3">Mode 3 (CPOL=1, CPHA=1)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="simulator-container" style="padding: 1rem;">
+            <canvas id="spiCanvas" width="500" height="200" style="width:100%; height:200px; background:#040711; border-radius:6px;"></canvas>
+            <div id="spiModeDesc" style="margin-top:0.75rem; font-size:0.84rem; color:var(--text-secondary); line-height:1.5;">
+              <strong>Mode 0:</strong> SCK idles LOW. Data is sampled on the <em>first (rising) edge</em> and toggled/shifted on the <em>second (falling) edge</em>.
+            </div>
+          </div>
+        </div>
+
+        <!-- I2C Bus Arbitration & Open-Drain -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🔌 I²C Open-Drain & Clock Stretching</h3>
+            <span class="badge badge-amber">Wire-AND Logic</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            I²C uses <strong>Open-Drain / Open-Collector</strong> outputs with external pull-up resistors ($R_P pprox 2.2	ext{k}\Omega - 4.7	ext{k}\Omega$). No device can actively drive the line HIGH—they only pull to GND (0) or release to float HIGH (1).
+          </p>
+
+          <div style="background:#090D16; border:1px solid #1E293B; border-radius:8px; padding:1rem; margin-bottom:1rem;">
+            <div style="font-weight:700; color:var(--accent-cyan); margin-bottom:0.5rem; font-size:0.9rem;">The 5 I²C Protocol Phases:</div>
+            <ol style="padding-left:1.25rem; font-size:0.84rem; color:var(--text-secondary); line-height:1.6;">
+              <li><strong>START Condition (S):</strong> SDA transitions <span style="color:var(--accent-rose);">HIGH ➔ LOW</span> while SCL remains HIGH.</li>
+              <li><strong>7-bit Address + R/W:</strong> 7 address bits followed by bit 8 (0 = Write to Slave, 1 = Read from Slave).</li>
+              <li><strong>9th Clock ACK / NACK:</strong> Master releases SDA. Slave pulls SDA LOW to signal <strong style="color:var(--accent-emerald);">ACK (0)</strong>. Leaving it HIGH signals <strong style="color:var(--accent-rose);">NACK (1)</strong>.</li>
+              <li><strong>Data Bytes (8-bit):</strong> MSB-first payload transfer followed by slave/master ACK.</li>
+              <li><strong>Clock Stretching:</strong> A slow peripheral holds SCL LOW to pause the Master until its internal ADC conversion or buffer processing is complete!</li>
+            </ol>
+          </div>
+
+          <div class="callout warning" style="margin:0;">
+            <div class="callout-title">⚠️ Pull-Up Resistor Calculation</div>
+            <div style="font-size:0.82rem; color:var(--text-secondary);">
+              $R_{P(min)} = rac{V_{DD} - V_{OL}}{I_{OL}} pprox rac{3.3	ext{V} - 0.4	ext{V}}{3	ext{mA}} = 966\,\Omega$ &nbsp;|&nbsp;
+              $R_{P(max)} = rac{t_r}{0.8473 	imes C_b}$ (where $C_b$ is bus capacitance). Too large $R_P$ rounds off clock edges, causing communication faults at 400 kHz!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CAN & CAN FD -->
+    <section id="can" class="topic-section">
+      <div class="section-header">
+        <span class="section-tag">Module 2 • Automotive & Industrial Reliability</span>
+        <h2 class="section-title">CAN 2.0B & CAN FD: Physical Layer & Arbitration</h2>
+        <p class="section-desc">
+          Controller Area Network (CAN) is the backbone of automotive, aerospace, and medical robotics. It replaces heavy point-to-point wiring harnesses with a fault-tolerant, 2-wire differential bus featuring hardware-level collision resolution without data destruction.
+        </p>
+      </div>
+
+      <!-- CAN Differential Voltage & Termination -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">⚡ Differential Signaling (CAN_H & CAN_L)</h3>
+            <span class="badge badge-rose">Physical Noise Immunity</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            Common-mode electromagnetic interference (EMI) affects both lines equally. Because the receiver measures the <em>differential voltage</em> ($V_{diff} = V_{CANH} - V_{CANL}$), common-mode noise is completely subtracted and cancelled!
+          </p>
+
+          <div class="table-wrapper">
+            <table class="tech-table">
+              <thead>
+                <tr>
+                  <th>Bus State</th>
+                  <th>Logic Bit</th>
+                  <th>CAN_H</th>
+                  <th>CAN_L</th>
+                  <th>Differential ($V_{diff}$)</th>
+                  <th>Transceiver Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong style="color:var(--accent-emerald);">Recessive</strong></td>
+                  <td>Logic 1</td>
+                  <td>2.5 V</td>
+                  <td>2.5 V</td>
+                  <td>$0.0	ext{ V}$ (Nominal)</td>
+                  <td>Transceiver pins float (biased to 2.5V via termination)</td>
+                </tr>
+                <tr>
+                  <td><strong style="color:var(--accent-rose);">Dominant</strong></td>
+                  <td>Logic 0</td>
+                  <td>3.5 V</td>
+                  <td>1.5 V</td>
+                  <td>$+2.0	ext{ V}$</td>
+                  <td>Transceiver actively drives CAN_H high and CAN_L low</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout danger" style="margin-top:1rem;">
+            <div class="callout-title">🛑 120 Ω Split Termination Resistors</div>
+            <div style="font-size:0.83rem; color:var(--text-secondary);">
+              Both physical ends of the CAN trunk line MUST have a $120\,\Omega$ resistor across CAN_H and CAN_L ($60\,\Omega$ net parallel impedance) matching the characteristic impedance of the twisted-pair cable. Missing termination causes electrical signal reflections that corrupt frames!
+            </div>
+          </div>
+        </div>
+
+        <!-- CAN vs CAN FD Comparison -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🚀 CAN 2.0B vs CAN FD (Flexible Data-rate)</h3>
+            <span class="badge badge-cyan">Generational Upgrade</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            Classic CAN 2.0B is bounded by the propagation delay across long cable distances during arbitration, limiting speed to 1 Mbps. <strong>CAN FD overcomes this</strong> by splitting the frame into two separate clock domains!
+          </p>
+
+          <div class="table-wrapper">
+            <table class="tech-table">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Classic CAN 2.0B</th>
+                  <th>CAN FD (ISO 11898-1:2015)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Max Payload</td>
+                  <td>8 Bytes</td>
+                  <td><strong style="color:var(--accent-emerald);">64 Bytes</strong> (8× throughput boost)</td>
+                </tr>
+                <tr>
+                  <td>Arbitration Bitrate</td>
+                  <td>Up to 1 Mbps (typically 500 kbps)</td>
+                  <td>Up to 1 Mbps (identical compatibility)</td>
+                </tr>
+                <tr>
+                  <td>Data Phase Bitrate</td>
+                  <td>Locked to Arbitration (1 Mbps)</td>
+                  <td><strong style="color:var(--accent-cyan);">2 to 8 Mbps</strong> (Switched via BRS bit)</td>
+                </tr>
+                <tr>
+                  <td>CRC Integrity</td>
+                  <td>15-bit polynomial</td>
+                  <td>17-bit (≤16 bytes) or 21-bit (>16 bytes)</td>
+                </tr>
+                <tr>
+                  <td>Bit Stuffing</td>
+                  <td>Rule: 5 consecutive identical bits</td>
+                  <td>Dynamic bit stuffing + fixed stuff count bits</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive CAN Non-Destructive Bit Arbitration -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🎯 Interactive CAN Bus Arbitration Simulator (CSMA/CD + NBA)</h3>
+          <span class="badge badge-indigo">Zero-Loss Collision Resolution</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.92rem; margin-bottom:1rem;">
+          When two ECUs transmit simultaneously, <strong>Dominant (0) overwrites Recessive (1)</strong>. Every node monitors the bus while transmitting. If a node transmits a Recessive (1) but senses a Dominant (0) on the physical bus, it knows a higher-priority message is claiming the channel. It immediately drops into listen mode without corrupting the message!
+        </p>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label class="control-label">Node A (Brake ECU ID):</label>
+            <input type="text" id="canNodeA" value="0x120" style="width: 80px; font-family:var(--font-mono); font-weight:bold;">
+          </div>
+          <div class="control-group">
+            <label class="control-label">Node B (HVAC ECU ID):</label>
+            <input type="text" id="canNodeB" value="0x124" style="width: 80px; font-family:var(--font-mono); font-weight:bold;">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startCanArbitration()">⚔️ Run Arbitration Race</button>
+          <button class="btn btn-sm" onclick="resetCanArbitration()">Reset</button>
+        </div>
+
+        <div class="simulator-container">
+          <div id="canArbOutput" style="font-family:var(--font-mono); font-size:0.88rem; line-height:1.7;">
+            Click <strong>"Run Arbitration Race"</strong> to step through the 11-bit Identifier field bit-by-bit and observe the exact clock tick where one node gracefully backs off!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HIGH-SPEED & NETWORKING (USB & ETHERNET) -->
+    <section id="usb-eth" class="topic-section">
+      <div class="section-header">
+        <span class="section-tag">Module 3 • High-Speed & Networked Systems</span>
+        <h2 class="section-title">USB 2.0 & Embedded Ethernet: Protocols & PHYs</h2>
+        <p class="section-desc">
+          When embedded devices stream multi-megabyte sensor telemetry, camera feeds, or integrate into corporate industrial subnets, standard UART/CAN buses are replaced by USB and Ethernet.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- USB 2.0 Engine -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🔱 USB 2.0 Architecture & Enumeration</h3>
+            <span class="badge badge-cyan">Host-Centric Star</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            USB is strictly <strong>Host-Scheduled</strong>. Peripherals never transmit autonomously; they respond only when polled by the Host.
+          </p>
+
+          <div style="background:#090D16; border:1px solid #1E293B; border-radius:8px; padding:1rem; margin-bottom:1rem; font-size:0.84rem;">
+            <div style="font-weight:700; color:var(--accent-cyan); margin-bottom:0.4rem;">The 4 USB Transfer Types:</div>
+            <ul style="padding-left:1.25rem; color:var(--text-secondary); line-height:1.6;">
+              <li><strong>Control Transfers:</strong> Bi-directional, endpoint 0. Used for device enumeration and command configuration. Guaranteed delivery.</li>
+              <li><strong>Interrupt Transfers:</strong> Small, latency-guaranteed periodic packets (e.g., keyboards, mice, HID joysticks, 1 ms polling).</li>
+              <li><strong>Bulk Transfers:</strong> High-bandwidth error-detected bursts with hardware retry (USB flash drives, logging data). No guaranteed bandwidth.</li>
+              <li><strong>Isochronous Transfers:</strong> Real-time streaming (audio, video). Guaranteed bandwidth, but <em>no retransmission</em> upon CRC error!</li>
+            </ul>
+          </div>
+
+          <div class="callout success" style="margin:0;">
+            <div class="callout-title">📦 Step-by-Step USB Enumeration Flow</div>
+            <div style="font-size:0.82rem; color:var(--text-secondary);">
+              1. <em>VBUS detected</em> ➔ 2. Host drives <em>SE0 Bus Reset</em> (>10ms) ➔ 3. Host queries <em>Device Descriptor</em> at Default Addr 0 ➔ 4. Host assigns unique <em>Address</em> (e.g. Addr 2) ➔ 5. Host reads full <em>Configuration, Interface & Endpoint Descriptors</em> ➔ 6. Host loads OS Driver!
+            </div>
+          </div>
+        </div>
+
+        <!-- Embedded Ethernet Architecture -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🌐 Embedded Ethernet (IEEE 802.3 & MII/RMII)</h3>
+            <span class="badge badge-emerald">Deterministic Networking</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            Modern 32-bit MCUs (STM32, NXP LPC, ESP32) integrate an internal <strong>Ethernet MAC</strong>, which interfaces to an external physical transceiver chip (<strong>PHY</strong>, e.g., LAN8720, DP83848) via standard bus interfaces.
+          </p>
+
+          <div class="table-wrapper">
+            <table class="tech-table">
+              <thead>
+                <tr>
+                  <th>Interface</th>
+                  <th>Pin Count</th>
+                  <th>Clock Frequency</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>MII (Media Independent)</strong></td>
+                  <td>16 Pins</td>
+                  <td>25 MHz (TX_CLK & RX_CLK)</td>
+                  <td>Legacy 4-bit parallel data path in both directions. High pin overhead.</td>
+                </tr>
+                <tr>
+                  <td><strong>RMII (Reduced MII)</strong></td>
+                  <td><strong style="color:var(--accent-emerald);">7-9 Pins</strong></td>
+                  <td>50 MHz Ref Clock</td>
+                  <td>Industry standard for MCUs: 2-bit data (TXD0, TXD1, RXD0, RXD1). Saves 7 GPIO pins!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="background:#090D16; border:1px solid #1E293B; border-radius:8px; padding:0.85rem; font-size:0.82rem; color:#94A3B8; margin-top:0.75rem;">
+            <strong>Galvanic Isolation:</strong> Ethernet cables run hundreds of meters across facilities. Every RJ45 jack includes <strong>pulse magnetics (1:1 isolation transformers)</strong> rated for 1.5 kV isolation to protect the MCU from ground loops and ESD surges!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: WIRELESS PROTOCOLS -->
+    <section id="wireless" class="topic-section">
+      <div class="section-header">
+        <span class="section-tag">Module 4 • IoT & Telemetry</span>
+        <h2 class="section-title">Wireless Protocols: BLE, Wi-Fi, Zigbee & LoRa</h2>
+        <p class="section-desc">
+          Selecting a wireless stack is an engineering balance between **range**, **power budget (battery life)**, and **bandwidth**. No single protocol fits all use cases.
+        </p>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="tech-table">
+          <thead>
+            <tr>
+              <th>Protocol</th>
+              <th>Frequency Band</th>
+              <th>Typical Range</th>
+              <th>Throughput</th>
+              <th>Power Profile</th>
+              <th>Network Topology</th>
+              <th>Best Applied In</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:#60A5FA;">BLE (Bluetooth 5.x)</strong></td>
+              <td>2.4 GHz ISM</td>
+              <td>10 – 100 m</td>
+              <td>1 – 2 Mbps</td>
+              <td><span class="badge badge-emerald">Ultra-Low (Coin cell for 2-5 yrs)</span></td>
+              <td>Star / BLE Mesh</td>
+              <td>Wearables, medical implants, smart sensors, beaconing</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#FBBF24;">Wi-Fi (802.11 b/g/n/ax)</strong></td>
+              <td>2.4 & 5 GHz</td>
+              <td>30 – 100 m</td>
+              <td>54 – 300+ Mbps</td>
+              <td><span class="badge badge-rose">High (100–350 mA active RX/TX)</span></td>
+              <td>Star (Access Point)</td>
+              <td>Video streaming, OTA firmware downloads, high-speed gateways</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#A78BFA;">Zigbee / Thread</strong></td>
+              <td>2.4 GHz (802.15.4)</td>
+              <td>10 – 75 m</td>
+              <td>250 kbps</td>
+              <td><span class="badge badge-emerald">Low (Sleep duty cycles)</span></td>
+              <td><strong style="color:var(--accent-purple);">Self-Healing Mesh</strong></td>
+              <td>Home automation, smart lighting (Matter protocol standard)</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#34D399;">LoRa / LoRaWAN</strong></td>
+              <td>Sub-GHz (868 / 915 MHz)</td>
+              <td><strong style="color:var(--accent-emerald);">2 – 15 km</strong></td>
+              <td>0.3 – 50 kbps</td>
+              <td><span class="badge badge-emerald">Ultra-Low (10-year battery)</span></td>
+              <td>Star-of-Stars to Gateways</td>
+              <td>Smart agriculture, water meters, asset tracking across cities</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Wireless Protocol Selector Tool -->
+      <div class="card" style="margin-top:2rem;">
+        <div class="card-header">
+          <h3 class="card-title">🔍 Interactive Wireless Architecture Selector</h3>
+          <span class="badge badge-indigo">Engineering Advisor</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+          Select your project's target operating parameters to see the mathematically and electrically optimal wireless stack:
+        </p>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label class="control-label">Range Requirement:</label>
+            <select id="wRange">
+              <option value="short">Short (< 30 meters)</option>
+              <option value="medium">Medium (30 - 150 meters)</option>
+              <option value="long">Long (> 2 kilometers)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label">Power Source:</label>
+            <select id="wPower">
+              <option value="coin">Coin Cell Battery (CR2032)</option>
+              <option value="lipo">Rechargeable LiPo Battery</option>
+              <option value="mains">Continuous Mains (AC/DC)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="control-label">Data Bandwidth:</label>
+            <select id="wData">
+              <option value="low">Tiny Telemetry (< 1 kbps, 1 packet/hr)</option>
+              <option value="medium">Sensor Bursts (10 - 200 kbps)</option>
+              <option value="high">Heavy Data / Streams (> 1 Mbps)</option>
+            </select>
+          </div>
+          <button class="btn btn-cyan btn-sm" onclick="evaluateWirelessStack()">Recommend Protocol</button>
+        </div>
+
+        <div id="wirelessRecommendation" style="padding:1.25rem; background:#0B1120; border-radius:8px; border-left:4px solid var(--accent-cyan); font-size:0.9rem; color:var(--text-secondary);">
+          Select requirements and click <strong>"Recommend Protocol"</strong> to view technical justification.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: HARDWARE INTERFACING & SIGNAL CONDITIONING -->
+    <section id="conditioning" class="topic-section">
+      <div class="section-header">
+        <span class="section-tag">Module 5 • Analog Front-End (AFE)</span>
+        <h2 class="section-title">Signal Conditioning, Op-Amps & Level Shifting</h2>
+        <p class="section-desc">
+          Real-world physical signals (microvolts from strain gauges, millivolts from thermocouples, noisy industrial lines) cannot be wired directly to MCU ADC pins. They require amplification, active filtering, impedance buffering, and voltage translation.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Op-Amp Topologies -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🔬 Operational Amplifier Configurations</h3>
+            <span class="badge badge-cyan">Gain & Buffering</span>
+          </div>
+
+          <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.7;">
+            <p><strong>Golden Rules of Ideal Op-Amps:</strong></p>
+            <ol style="padding-left:1.25rem; margin-bottom:1rem; font-family:var(--font-mono); font-size:0.82rem; color:#A5B4FC;">
+              <li>No current flows into the inputs: $I_{in+} = I_{in-} = 0$ ($Z_{in} 	o \infty$).</li>
+              <li>With negative feedback, the op-amp forces inputs equal: $V_+ = V_-$.</li>
+            </ol>
+
+            <div style="background:#090D16; border:1px solid #1E293B; border-radius:6px; padding:0.85rem; margin-bottom:0.75rem;">
+              <strong style="color:var(--accent-emerald);">1. Non-Inverting Amplifier (High Input Impedance):</strong>
+              <div style="font-family:var(--font-mono); color:white; margin:0.35rem 0;">$V_{out} = V_{in} 	imes \left(1 + rac{R_f}{R_1}
+ight)$</div>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Ideal for buffering high-impedance sensors (e.g. pH electrodes, piezo elements) without loading the signal source.</span>
+            </div>
+
+            <div style="background:#090D16; border:1px solid #1E293B; border-radius:6px; padding:0.85rem;">
+              <strong style="color:var(--accent-indigo);">2. Inverting Amplifier:</strong>
+              <div style="font-family:var(--font-mono); color:white; margin:0.35rem 0;">$V_{out} = -V_{in} 	imes \left(rac{R_f}{R_{in}}
+ight)$</div>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Inverts signal polarity. Input impedance is determined strictly by $R_{in}$.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bidirectional Level Shifter -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">⚡ Bidirectional 3.3V ↔ 5V Level Shifter</h3>
+            <span class="badge badge-amber">Open-Drain Protection</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            Connecting a 5V sensor to a 3.3V MCU directly can destroy the MCU's internal clamping diodes. For bidirectional buses like I²C, a single N-channel MOSFET with gate tied to 3.3V provides seamless bi-directional translation:
+          </p>
+
+          <div style="background:#090D16; border:1px solid #1E293B; border-radius:8px; padding:1rem; font-size:0.84rem; font-family:var(--font-mono); color:#E2E8F0; line-height:1.6;">
+            <strong>Operation Stages:</strong><br>
+            • <em>Both sides Idle (HIGH):</em> Gate is 3.3V, Source is pulled to 3.3V ($V_{GS} = 0	ext{V}$). MOSFET is OFF. Both sides sit at their respective rail voltages (3.3V & 5V) through their pull-up resistors.<br>
+            • <em>3.3V Side Drives LOW (0V):</em> Source drops to 0V ($V_{GS} = 3.3	ext{V}$). MOSFET turns ON, pulling the 5V line down to 0V!<br>
+            • <em>5V Side Drives LOW (0V):</em> MOSFET body diode conducts first, pulling the Source down to ~0.7V. This creates $V_{GS} > V_{th}$, fully turning the channel ON to clamp the 3.3V line cleanly to 0V!
+          </div>
+
+          <div class="callout warning" style="margin-top:1rem; margin-bottom:0;">
+            <div class="callout-title">⚠️ 5V Tolerant Pins Check</div>
+            <div style="font-size:0.82rem; color:var(--text-secondary);">
+              Some MCU pins are marked "FT" (Five-Volt Tolerant). These lack the internal high-side diode to $V_{DD}$, allowing 5V input in open-drain mode. Always verify the microcontroller datasheet pin table before eliminating external level shifters!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Active Filter & Signal Simulator -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🎛️ Live Active Low-Pass Anti-Aliasing Filter Simulator</h3>
+          <span class="badge badge-emerald">Interactive Scope</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+          Nyquist criteria requires all frequencies above half the sampling frequency ($f > f_s / 2$) to be attenuated before entering the ADC. Otherwise, high-frequency noise folds back ("aliases") into the audible/measurement spectrum as phantom signals!
+          Adjust the filter cutoff frequency ($f_c = rac{1}{2\pi R C}$) and observe real-time attenuation of high-frequency noise on the live scope:
+        </p>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label class="control-label">Resistor R (kΩ):</label>
+            <input type="range" id="filterR" min="1" max="100" value="10" oninput="updateFilterCalc()">
+            <span id="filterRVal" style="font-family:var(--font-mono); font-weight:bold; color:var(--accent-cyan);">10 kΩ</span>
+          </div>
+          <div class="control-group">
+            <label class="control-label">Capacitor C (nF):</label>
+            <input type="range" id="filterC" min="1" max="200" value="15" oninput="updateFilterCalc()">
+            <span id="filterCVal" style="font-family:var(--font-mono); font-weight:bold; color:var(--accent-cyan);">15 nF</span>
+          </div>
+          <div class="control-group">
+            <span style="font-size:0.9rem; color:var(--text-muted);">Cutoff Freq ($f_c$):</span>
+            <span id="filterFcDisplay" style="font-family:var(--font-mono); font-size:1.05rem; font-weight:800; color:var(--accent-emerald);">1.06 kHz</span>
+          </div>
+        </div>
+
+        <div class="simulator-container">
+          <canvas id="filterCanvas" width="900" height="200" style="width:100%; height:200px; background:#040711; border-radius:6px;"></canvas>
+          <div style="display:flex; justify-content:space-between; margin-top:0.75rem; font-size:0.82rem; color:var(--text-muted); font-family:var(--font-mono);">
+            <span><span style="color:#F43F5E;">● Red:</span> Raw Sensor Signal + 50Hz/500Hz Industrial Noise</span>
+            <span><span style="color:#10B981;">● Green:</span> Filtered Clean ADC Input Signal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: ACTUATORS & MOTOR CONTROL -->
+    <section id="motor" class="topic-section">
+      <div class="section-header">
+        <span class="section-tag">Module 6 • Power Drives & Motion</span>
+        <h2 class="section-title">Actuator Protection, H-Bridges & Motor Control</h2>
+        <p class="section-desc">
+          When microcontrollers interact with the physical world, they switch inductive coils (relays, solenoids, valves) and drive DC, Stepper, or Brushless motors. Controlling inductive loads demands hardware protection to prevent catastrophic transistor breakdown.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Flyback Diode Protection -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🧲 Inductive Kickback & Flyback Diodes</h3>
+            <span class="badge badge-rose">Hardware Protection</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            An inductor stores energy in its magnetic field ($E = rac{1}{2} L I^2$). By Lenz's law, when a driving transistor turns OFF abruptly, the collapsing magnetic field forces current to keep flowing:
+          </p>
+
+          <div style="text-align:center; margin:1rem 0; font-family:var(--font-mono); font-size:1.2rem; color:var(--accent-rose); font-weight:bold;">
+            $V_{spike} = -L rac{di}{dt}$
+          </div>
+
+          <p style="color:var(--text-secondary); font-size:0.88rem; line-height:1.6;">
+            A fast $100	ext{ ns}$ turn-off on a simple $100	ext{ mH}$ relay coil can generate a reverse voltage spike exceeding <strong>$-500	ext{ Volts}$</strong>, instantly breaking down the drain-source junction of the driving MOSFET!
+          </p>
+
+          <div class="callout success" style="margin-top:1rem; margin-bottom:0;">
+            <div class="callout-title">🛡️ Solution: Freewheeling Flyback Diode</div>
+            <div style="font-size:0.83rem; color:var(--text-secondary);">
+              Placing a fast diode (e.g. 1N4148 or Schottky 1N5819) in parallel with the coil pointing opposite to normal current flow clamps the spike to $V_{CC} + 0.7	ext{V}$, safely recirculating the stored current until it dissipates as heat through the coil's internal resistance ($R_{coil}$).
+            </div>
+          </div>
+        </div>
+
+        <!-- Dead-time & Shoot-Through -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">⚡ H-Bridge Dead-Time Insertion</h3>
+            <span class="badge badge-amber">Shoot-Through Prevention</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+            An H-Bridge utilizes 4 MOSFET switches (Q1, Q2 High-Side; Q3, Q4 Low-Side) to reverse DC motor polarity.
+          </p>
+
+          <div style="background:#090D16; border:1px solid #1E293B; border-radius:8px; padding:1rem; font-size:0.85rem; line-height:1.6; color:#CBD5E1;">
+            <strong style="color:var(--accent-rose);">The Shoot-Through Hazard:</strong><br>
+            MOSFETs take time to turn OFF (gate discharge time $t_{off} pprox 50-200	ext{ ns}$). If High-Side Q1 and Low-Side Q3 in the same leg are commanded simultaneously, both conduct at once, creating a dead short from $+V_{BUS}$ to GND that vaporizes the power stage!
+          </div>
+
+          <div style="margin-top:0.75rem; background:#0F172A; border-left:3px solid var(--accent-emerald); padding:0.75rem; border-radius:4px; font-size:0.82rem; color:var(--text-secondary);">
+            <strong>Advanced Timer Dead-Time Generator:</strong> Modern MCU PWM timers (e.g. STM32 TIM1/TIM8) feature hardware <em>Break & Dead-Time Insertion</em> (DTG register). The timer delays the turn-on of the complementary switch until guaranteed turn-off of the partner MOSFET!
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive H-Bridge Circuit Simulator -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">⚙️ Interactive H-Bridge Motor Drive Simulator</h3>
+          <span class="badge badge-indigo">Power Stage In Action</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:1rem;">
+          Toggle motor state and watch the active current flow path through the MOSFET bridge in real time:
+        </p>
+
+        <div class="controls-bar">
+          <button class="btn btn-emerald btn-sm" onclick="setHBridge('forward')">Forward (Q1 + Q4 ON)</button>
+          <button class="btn btn-cyan btn-sm" onclick="setHBridge('reverse')">Reverse (Q2 + Q3 ON)</button>
+          <button class="btn btn-amber btn-sm" onclick="setHBridge('brake')">Dynamic Brake (Q3 + Q4 ON)</button>
+          <button class="btn btn-sm" onclick="setHBridge('coast')">Coast / Floating (All OFF)</button>
+        </div>
+
+        <div class="simulator-container">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; align-items:center;">
+            <div style="background:#040711; border:1px solid #1E293B; border-radius:8px; padding:1.25rem; font-family:var(--font-mono); font-size:0.88rem;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.75rem; border-bottom:1px solid #1E293B; padding-bottom:0.5rem;">
+                <span style="color:var(--accent-cyan);">+V_POWER (12V/24V)</span>
+                <span style="color:var(--text-muted);">GND (0V)</span>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; text-align:center;">
+                <div id="q1Status" style="padding:0.6rem; border:1px solid #334155; border-radius:6px; background:#0F172A;">Q1 (High L): OFF</div>
+                <div id="q2Status" style="padding:0.6rem; border:1px solid #334155; border-radius:6px; background:#0F172A;">Q2 (High R): OFF</div>
+                <div id="motorTerminalDisplay" style="grid-column: span 2; padding:1rem; background:rgba(99,102,241,0.1); border:1px dashed var(--accent-indigo); border-radius:8px; font-weight:bold; font-size:1.1rem; color:white;">
+                  ⚡ MOTOR: STOPPED (0 RPM)
+                </div>
+                <div id="q3Status" style="padding:0.6rem; border:1px solid #334155; border-radius:6px; background:#0F172A;">Q3 (Low L): OFF</div>
+                <div id="q4Status" style="padding:0.6rem; border:1px solid #334155; border-radius:6px; background:#0F172A;">Q4 (Low R): OFF</div>
+              </div>
+            </div>
+
+            <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.7;">
+              <h4 style="color:var(--text-primary); margin-bottom:0.5rem;" id="hbridgeExplainTitle">Current State: Coasting / Idle</h4>
+              <p id="hbridgeExplainBody">
+                All 4 MOSFET gates are de-energized. The motor terminals float freely, allowing the motor to spin down gradually under natural friction without regenerative braking.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLDC & Stepper Motor Commutation -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🌀 Stepper vs BLDC Motor Control Architectures</h3>
+          <span class="badge badge-purple">Advanced Commutation</span>
+        </div>
+        <div class="grid-2">
+          <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.7;">
+            <h4 style="color:var(--accent-cyan); margin-bottom:0.4rem;">1. Stepper Motors & Microstepping</h4>
+            <p>
+              Stepper motors divide a full 360° rotation into discrete steps (e.g. 200 steps/rev = 1.8°/step). Driven by dual H-bridges.
+            </p>
+            <ul style="padding-left:1.25rem; font-size:0.84rem; margin-top:0.4rem;">
+              <li><strong>Full-Step:</strong> Coils energize sequentially; causes mechanical resonance and audible jerk.</li>
+              <li><strong>Microstepping (1/16, 1/256):</strong> Dual H-bridges output smooth sinusoidal and cosinusoidal PWM currents, positioning the rotor smoothly between pole faces for whisper-quiet motion.</li>
+            </ul>
+          </div>
+
+          <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.7;">
+            <h4 style="color:var(--accent-emerald); margin-bottom:0.4rem;">2. Brushless DC (BLDC) & FOC</h4>
+            <p>
+              BLDC motors feature 3 stator phases (U, V, W) and permanent magnet rotors.
+            </p>
+            <ul style="padding-left:1.25rem; font-size:0.84rem; margin-top:0.4rem;">
+              <li><strong>6-Step Trapezoidal:</strong> 3 Hall sensors detect rotor sector; 2 phases energized at any instant while 1 phase floats.</li>
+              <li><strong>Field Oriented Control (FOC):</strong> Uses Clarke and Park vector transforms to decouple torque-producing current ($I_q$) from magnetic flux current ($I_d$), maximizing efficiency at any RPM!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: 15-QUESTION COMPREHENSIVE QUIZ -->
+    <section id="quiz" class="topic-section">
+      <div class="section-header">
+        <span class="section-tag">Knowledge Assessment</span>
+        <h2 class="section-title">15-Question Engineering Certification Quiz</h2>
+        <p class="section-desc">
+          Test your mastery across UART, SPI, I²C, CAN, CAN FD, Ethernet, USB, signal conditioning, active filters, flyback diodes, and motor power stages.
+        </p>
+      </div>
+
+      <div class="score-banner" id="scoreBanner">
+        <h3 style="font-size:1.5rem; margin-bottom:0.5rem; color:white;">Your Performance Score: <span id="quizScoreText" style="color:var(--accent-cyan); font-family:var(--font-mono);">0 / 15</span></h3>
+        <p style="color:var(--text-secondary); font-size:0.95rem;" id="quizFeedbackText">Select an option for each question to test your hardware & communication knowledge.</p>
+      </div>
+
+      <div id="quizContainer">
+        <!-- 15 Questions generated cleanly -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================
+       1. UART 16x Oversampling & Frame Generator
+       ========================================================= */
+    let uartSampleStep = 0;
+
+    function renderUartFrame() {
+      const charInput = document.getElementById('uartCharInput').value || 'A';
+      const asciiCode = charInput.charCodeAt(0);
+      const baud = parseInt(document.getElementById('uartBaudSelect').value);
+      const parity = document.getElementById('uartParitySelect').value;
+
+      const tBitUs = (1000000 / baud).toFixed(2);
+      document.getElementById('uartHexDisplay').textContent = `Character: '${charInput}' (ASCII 0x${asciiCode.toString(16).toUpperCase()} / Binary: ${asciiCode.toString(2).padStart(8, '0')}b)`;
+      document.getElementById('uartTimingDisplay').textContent = `Bit Duration: ${tBitUs} µs`;
+
+      const frameContainer = document.getElementById('uartFrameDisplay');
+      frameContainer.innerHTML = '';
+
+      // IDLE Bit
+      const idleCell = createBitCell('1', 'IDLE', '');
+      frameContainer.appendChild(idleCell);
+
+      // START Bit (always 0)
+      const startCell = createBitCell('0', 'START', 'start-bit');
+      frameContainer.appendChild(startCell);
+
+      // 8 Data Bits (LSB first)
+      let onesCount = 0;
+      for (let i = 0; i < 8; i++) {
+        const bitVal = (asciiCode >> i) & 1;
+        if (bitVal === 1) onesCount++;
+        const dataCell = createBitCell(bitVal.toString(), `D${i}`, '');
+        frameContainer.appendChild(dataCell);
+      }
+
+      // Parity Bit (Optional)
+      if (parity === 'even') {
+        const parityVal = (onesCount % 2 === 0) ? '0' : '1';
+        frameContainer.appendChild(createBitCell(parityVal, 'PARITY', 'parity-bit'));
+      } else if (parity === 'odd') {
+        const parityVal = (onesCount % 2 === 0) ? '1' : '0';
+        frameContainer.appendChild(createBitCell(parityVal, 'PARITY', 'parity-bit'));
+      }
+
+      // STOP Bit (always 1)
+      const stopCell = createBitCell('1', 'STOP', 'stop-bit');
+      frameContainer.appendChild(stopCell);
+    }
+
+    function createBitCell(val, name, extraClass) {
+      const div = document.createElement('div');
+      div.className = `bit-cell ${extraClass}`;
+      div.innerHTML = `<span class="bit-val">${val}</span><span class="bit-name">${name}</span>`;
+      return div;
+    }
+
+    function stepUartSample() {
+      const cells = document.querySelectorAll('.bit-cell');
+      if (cells.length === 0) return;
+
+      cells.forEach(c => c.classList.remove('active-sample'));
+      uartSampleStep = (uartSampleStep + 1) % cells.length;
+      cells[uartSampleStep].classList.add('active-sample');
+
+      const name = cells[uartSampleStep].querySelector('.bit-name').textContent;
+      const val = cells[uartSampleStep].querySelector('.bit-val').textContent;
+      const statusEl = document.getElementById('uartSampleStatus');
+
+      if (name === 'START') {
+        statusEl.innerHTML = `<span style="color:#FBBF24;">Falling edge detected!</span> 16× timer synchronizes to center tick 8. Start bit validated as 0.`;
+      } else if (name === 'STOP') {
+        statusEl.innerHTML = `<span style="color:#34D399;">Stop bit sampled HIGH (1).</span> Frame validated without Framing Error (FE=0). Byte pushed to RX buffer / DMA.`;
+      } else if (name === 'IDLE') {
+        statusEl.innerHTML = `Bus in quiescent state (Line biased HIGH at VCC). Waiting for next start bit falling edge.`;
+      } else {
+        statusEl.innerHTML = `Sampling <strong>${name}</strong> at tick 8: Bit Value = <strong style="color:#22D3EE;">${val}</strong> (3-sample majority vote verified).`;
+      }
+    }
+
+    function resetUartSim() {
+      uartSampleStep = 0;
+      renderUartFrame();
+      document.getElementById('uartSampleStatus').textContent = 'Receiver idling on high line (1). Click "Step 16× Sampling Clock" to advance.';
+    }
+
+    document.getElementById('uartCharInput').addEventListener('input', renderUartFrame);
+    document.getElementById('uartBaudSelect').addEventListener('change', renderUartFrame);
+    document.getElementById('uartParitySelect').addEventListener('change', renderUartFrame);
+
+    /* =========================================================
+       2. SPI Mode Waveform Canvas
+       ========================================================= */
+    function updateSpiDiagram() {
+      const mode = parseInt(document.getElementById('spiModeSelect').value);
+      const canvas = document.getElementById('spiCanvas');
+      const ctx = canvas.getContext('2d');
+      const descEl = document.getElementById('spiModeDesc');
+
+      const width = canvas.width;
+      const height = canvas.height;
+      ctx.clearRect(0, 0, width, height);
+
+      // Background grid
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1;
+      for (let x = 60; x < width; x += 50) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+
+      const cpol = (mode === 2 || mode === 3) ? 1 : 0;
+      const cpha = (mode === 1 || mode === 3) ? 1 : 0;
+
+      // Labels
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '12px monospace';
+      ctx.fillText('CS_N', 10, 35);
+      ctx.fillText('SCK', 15, 85);
+      ctx.fillText('MOSI', 10, 140);
+      ctx.fillText('SAMPLE', 5, 185);
+
+      // Draw CS Line (Active LOW)
+      ctx.strokeStyle = '#F43F5E';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(60, 20);
+      ctx.lineTo(80, 20);
+      ctx.lineTo(80, 45);
+      ctx.lineTo(450, 45);
+      ctx.lineTo(450, 20);
+      ctx.lineTo(490, 20);
+      ctx.stroke();
+
+      // Draw SCK Clock
+      ctx.strokeStyle = '#06B6D4';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let clkYBase = (cpol === 0) ? 95 : 70;
+      let clkYActive = (cpol === 0) ? 70 : 95;
+
+      ctx.moveTo(60, clkYBase);
+      ctx.lineTo(100, clkYBase);
+
+      let edgePositions = [];
+      let curX = 100;
+      for (let i = 0; i < 6; i++) {
+        ctx.lineTo(curX, clkYActive);
+        edgePositions.push({ x: curX, type: (cpol === 0) ? 'rise' : 'fall' });
+        curX += 25;
+        ctx.lineTo(curX, clkYActive);
+        ctx.lineTo(curX, clkYBase);
+        edgePositions.push({ x: curX, type: (cpol === 0) ? 'fall' : 'rise' });
+        curX += 25;
+        ctx.lineTo(curX, clkYBase);
+      }
+      ctx.lineTo(490, clkYBase);
+      ctx.stroke();
+
+      // Draw Data Line (MOSI)
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(60, 140);
+      ctx.lineTo(90, 140);
+
+      // Data toggle
+      let dataBits = [1, 0, 1, 1, 0, 1];
+      for (let i = 0; i < dataBits.length; i++) {
+        let bitY = (dataBits[i] === 1) ? 125 : 155;
+        let startX = 90 + (i * 50);
+        ctx.lineTo(startX, bitY);
+        ctx.lineTo(startX + 50, bitY);
+      }
+      ctx.lineTo(490, 140);
+      ctx.stroke();
+
+      // Highlight Sample Points
+      ctx.fillStyle = '#F59E0B';
+      for (let i = 0; i < 6; i++) {
+        let targetEdgeIdx = (cpha === 0) ? (i * 2) : (i * 2 + 1);
+        if (targetEdgeIdx < edgePositions.length) {
+          let ptX = edgePositions[targetEdgeIdx].x;
+          ctx.beginPath();
+          ctx.arc(ptX, 180, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dotted drop line
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(ptX, 45);
+          ctx.lineTo(ptX, 180);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // Update descriptive text
+      if (mode === 0) {
+        descEl.innerHTML = `<strong>Mode 0 (CPOL=0, CPHA=0):</strong> Clock idles LOW. Data is sampled on the <span style="color:#22D3EE;">1st (Rising) edge</span> and changes on the <span style="color:#F43F5E;">2nd (Falling) edge</span>. Most common default across flash chips and sensors.`;
+      } else if (mode === 1) {
+        descEl.innerHTML = `<strong>Mode 1 (CPOL=0, CPHA=1):</strong> Clock idles LOW. Data setup occurs on the <span style="color:#22D3EE;">1st (Rising) edge</span> and data is sampled on the <span style="color:#F43F5E;">2nd (Falling) edge</span>.`;
+      } else if (mode === 2) {
+        descEl.innerHTML = `<strong>Mode 2 (CPOL=1, CPHA=0):</strong> Clock idles HIGH. Data is sampled on the <span style="color:#F43F5E;">1st (Falling) edge</span> and toggled on the <span style="color:#22D3EE;">2nd (Rising) edge</span>.`;
+      } else {
+        descEl.innerHTML = `<strong>Mode 3 (CPOL=1, CPHA=1):</strong> Clock idles HIGH. Data setup occurs on the <span style="color:#F43F5E;">1st (Falling) edge</span> and data is sampled on the <span style="color:#22D3EE;">2nd (Rising) edge</span>.`;
+      }
+    }
+
+    /* =========================================================
+       3. CAN Non-Destructive Arbitration Engine
+       ========================================================= */
+    function startCanArbitration() {
+      const nodeAStr = document.getElementById('canNodeA').value.trim();
+      const nodeBStr = document.getElementById('canNodeB').value.trim();
+
+      const idA = parseInt(nodeAStr, 16);
+      const idB = parseInt(nodeBStr, 16);
+
+      if (isNaN(idA) || isNaN(idB)) {
+        alert("Please enter valid hexadecimal IDs (e.g., 0x120)");
+        return;
+      }
+
+      const binA = (idA & 0x7FF).toString(2).padStart(11, '0');
+      const binB = (idB & 0x7FF).toString(2).padStart(11, '0');
+
+      let outputHtml = `<div style="margin-bottom:0.75rem; color:#A5B4FC;"><strong>CAN CSMA/CD Arbitration Field (11-bit ID MSB First):</strong></div>`;
+      outputHtml += `<table class="tech-table" style="font-size:0.84rem;"><thead><tr><th>Bit Position</th><th>Node A (0x${idA.toString(16).toUpperCase()})</th><th>Node B (0x${idB.toString(16).toUpperCase()})</th><th>Physical Bus State</th><th>Arbitration Result</th></tr></thead><tbody>`;
+
+      let lostNode = null;
+      let lostBitIndex = -1;
+
+      for (let i = 0; i < 11; i++) {
+        const bitA = binA[i];
+        const bitB = binB[i];
+
+        // 0 is Dominant, 1 is Recessive
+        const busBit = (bitA === '0' || bitB === '0') ? '0' : '1';
+        let rowClass = "";
+        let resultComment = "Arbitration in progress...";
+
+        if (lostNode === null) {
+          if (bitA !== bitB) {
+            if (bitA === '0' && bitB === '1') {
+              lostNode = 'Node B';
+              lostBitIndex = i;
+              resultComment = `<span style="color:#F43F5E; font-weight:bold;">Node B lost arbitration!</span> (Transmitted 1, sensed 0). Node B stops transmitting instantly!`;
+              rowClass = 'background: rgba(244, 63, 94, 0.15);';
+            } else {
+              lostNode = 'Node A';
+              lostBitIndex = i;
+              resultComment = `<span style="color:#F43F5E; font-weight:bold;">Node A lost arbitration!</span> (Transmitted 1, sensed 0). Node A stops transmitting instantly!`;
+              rowClass = 'background: rgba(244, 63, 94, 0.15);';
+            }
+          } else {
+            resultComment = `Both sent ${bitA}. Matched.`;
+          }
+        } else {
+          resultComment = `<span style="color:#64748B;">Back-off: Only winner transmitting.</span>`;
+        }
+
+        outputHtml += `<tr style="${rowClass}">
+          <td>ID Bit ${10 - i}</td>
+          <td style="color:${bitA==='0'?'#F43F5E':'#10B981'}; font-weight:bold;">${bitA} (${bitA==='0'?'Dom':'Rec'})</td>
+          <td style="color:${bitB==='0'?'#F43F5E':'#10B981'}; font-weight:bold;">${bitB} (${bitB==='0'?'Dom':'Rec'})</td>
+          <td style="color:${busBit==='0'?'#F43F5E':'#10B981'}; font-weight:bold;">${busBit} (${busBit==='0'?'DOMINANT':'RECESSIVE'})</td>
+          <td>${resultComment}</td>
+        </tr>`;
+      }
+
+      outputHtml += `</tbody></table>`;
+
+      if (idA === idB) {
+        outputHtml += `<div style="margin-top:1rem; color:#F59E0B; font-weight:bold;">⚠️ Identical Identifier Collision! Both nodes transmitted the exact same ID. In CAN, two nodes must NEVER share the same ID, otherwise both transmit data field simultaneously causing bit errors during CRC!</div>`;
+      } else {
+        const winner = (idA < idB) ? 'Node A (Lower Numerical ID = Higher Priority)' : 'Node B (Lower Numerical ID = Higher Priority)';
+        outputHtml += `<div style="margin-top:1rem; padding:0.75rem; background:#0B1120; border-radius:6px; color:#34D399; font-weight:bold;">
+          🏆 Winner: ${winner}. Node with lower binary/hex value claims exclusive control of the bus without 1 microsecond of lost bus bandwidth!
+        </div>`;
+      }
+
+      document.getElementById('canArbOutput').innerHTML = outputHtml;
+    }
+
+    function resetCanArbitration() {
+      document.getElementById('canArbOutput').innerHTML = `Click <strong>"Run Arbitration Race"</strong> to step through the 11-bit Identifier field bit-by-bit and observe the exact clock tick where one node gracefully backs off!`;
+    }
+
+    /* =========================================================
+       4. Active Filter Calculator & Waveform Canvas
+       ========================================================= */
+    function updateFilterCalc() {
+      const rKOhm = parseFloat(document.getElementById('filterR').value);
+      const cNf = parseFloat(document.getElementById('filterC').value);
+
+      document.getElementById('filterRVal').textContent = `${rKOhm} kΩ`;
+      document.getElementById('filterCVal').textContent = `${cNf} nF`;
+
+      const rOhms = rKOhm * 1000;
+      const cFarads = cNf * 1e-9;
+      const fcHz = 1 / (2 * Math.PI * rOhms * cFarads);
+
+      if (fcHz >= 1000) {
+        document.getElementById('filterFcDisplay').textContent = `${(fcHz / 1000).toFixed(2)} kHz`;
+      } else {
+        document.getElementById('filterFcDisplay').textContent = `${fcHz.toFixed(1)} Hz`;
+      }
+
+      drawFilterWaveforms(fcHz);
+    }
+
+    function drawFilterWaveforms(fc) {
+      const canvas = document.getElementById('filterCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1;
+      for (let y = 20; y < h; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Time parameters
+      const fSig = 20; // 20 Hz clean sensor signal
+      const fNoise = 400; // 400 Hz EMI noise
+      const midY = h / 2;
+
+      // Draw Unfiltered Noisy Signal (Red)
+      ctx.strokeStyle = '#F43F5E';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = 0; x < w; x++) {
+        let t = x / 100;
+        let ySig = Math.sin(2 * Math.PI * fSig * t * 0.05) * 50;
+        let yNoise = Math.sin(2 * Math.PI * fNoise * t * 0.05) * 20;
+        let yTotal = midY - (ySig + yNoise);
+        if (x === 0) ctx.moveTo(x, yTotal);
+        else ctx.lineTo(x, yTotal);
+      }
+      ctx.stroke();
+
+      // Attenuation factor based on fc
+      // Low pass filter transfer function: H(f) = 1 / sqrt(1 + (f / fc)^2)
+      let noiseAtten = 1 / Math.sqrt(1 + Math.pow(fNoise / fc, 2));
+      let sigAtten = 1 / Math.sqrt(1 + Math.pow(fSig / fc, 2));
+
+      // Draw Filtered Clean Signal (Green)
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x < w; x++) {
+        let t = x / 100;
+        let ySig = Math.sin(2 * Math.PI * fSig * t * 0.05) * (50 * sigAtten);
+        let yNoise = Math.sin(2 * Math.PI * fNoise * t * 0.05) * (20 * noiseAtten);
+        let yTotal = midY - (ySig + yNoise);
+        if (x === 0) ctx.moveTo(x, yTotal);
+        else ctx.lineTo(x, yTotal);
+      }
+      ctx.stroke();
+    }
+
+    /* =========================================================
+       5. H-Bridge Interactive Simulator
+       ========================================================= */
+    function setHBridge(state) {
+      const q1 = document.getElementById('q1Status');
+      const q2 = document.getElementById('q2Status');
+      const q3 = document.getElementById('q3Status');
+      const q4 = document.getElementById('q4Status');
+      const motorDisp = document.getElementById('motorTerminalDisplay');
+      const title = document.getElementById('hbridgeExplainTitle');
+      const body = document.getElementById('hbridgeExplainBody');
+
+      // Reset styles
+      [q1, q2, q3, q4].forEach(el => {
+        el.style.borderColor = '#334155';
+        el.style.background = '#0F172A';
+        el.style.color = '#94A3B8';
+      });
+
+      if (state === 'forward') {
+        q1.textContent = 'Q1 (High L): ON (Active)';
+        q1.style.borderColor = '#10B981';
+        q1.style.background = 'rgba(16, 185, 129, 0.2)';
+        q1.style.color = '#34D399';
+
+        q4.textContent = 'Q4 (Low R): ON (Active)';
+        q4.style.borderColor = '#10B981';
+        q4.style.background = 'rgba(16, 185, 129, 0.2)';
+        q4.style.color = '#34D399';
+
+        q2.textContent = 'Q2: OFF';
+        q3.textContent = 'Q3: OFF';
+
+        motorDisp.textContent = '⚡ MOTOR: FORWARD ROTATION (CW)';
+        motorDisp.style.borderColor = '#10B981';
+        motorDisp.style.background = 'rgba(16, 185, 129, 0.15)';
+
+        title.textContent = 'State: Forward Drive (Q1 + Q4 Energized)';
+        body.textContent = 'Current flows from +V_BUS through high-side MOSFET Q1, across the motor windings from Left to Right, and through low-side MOSFET Q4 to GND. The motor rotates clockwise with maximum torque.';
+      } else if (state === 'reverse') {
+        q2.textContent = 'Q2 (High R): ON (Active)';
+        q2.style.borderColor = '#06B6D4';
+        q2.style.background = 'rgba(6, 182, 212, 0.2)';
+        q2.style.color = '#22D3EE';
+
+        q3.textContent = 'Q3 (Low L): ON (Active)';
+        q3.style.borderColor = '#06B6D4';
+        q3.style.background = 'rgba(6, 182, 212, 0.2)';
+        q3.style.color = '#22D3EE';
+
+        q1.textContent = 'Q1: OFF';
+        q4.textContent = 'Q4: OFF';
+
+        motorDisp.textContent = '⚡ MOTOR: REVERSE ROTATION (CCW)';
+        motorDisp.style.borderColor = '#06B6D4';
+        motorDisp.style.background = 'rgba(6, 182, 212, 0.15)';
+
+        title.textContent = 'State: Reverse Drive (Q2 + Q3 Energized)';
+        body.textContent = 'Polarity across the motor is flipped. Current flows from +V_BUS through high-side MOSFET Q2, across the motor from Right to Left, and returns through Q3 to GND. Motor spins counter-clockwise.';
+      } else if (state === 'brake') {
+        q3.textContent = 'Q3 (Low L): ON (Brake)';
+        q3.style.borderColor = '#F59E0B';
+        q3.style.background = 'rgba(245, 158, 11, 0.2)';
+        q3.style.color = '#FBBF24';
+
+        q4.textContent = 'Q4 (Low R): ON (Brake)';
+        q4.style.borderColor = '#F59E0B';
+        q4.style.background = 'rgba(245, 158, 11, 0.2)';
+        q4.style.color = '#FBBF24';
+
+        q1.textContent = 'Q1: OFF';
+        q2.textContent = 'Q2: OFF';
+
+        motorDisp.textContent = '🛑 MOTOR: DYNAMIC BRAKE ENGAGED';
+        motorDisp.style.borderColor = '#F59E0B';
+        motorDisp.style.background = 'rgba(245, 158, 11, 0.15)';
+
+        title.textContent = 'State: Dynamic Electric Braking (Q3 + Q4 Shunted)';
+        body.textContent = 'Both low-side MOSFETs are turned ON while high-sides remain OFF. The spinning rotor acts as a generator; shorting its terminals forces counter-electromotive force (Back-EMF) to generate strong opposing mechanical braking torque!';
+      } else {
+        q1.textContent = 'Q1: OFF';
+        q2.textContent = 'Q2: OFF';
+        q3.textContent = 'Q3: OFF';
+        q4.textContent = 'Q4: OFF';
+
+        motorDisp.textContent = '⚡ MOTOR: STOPPED / COASTING';
+        motorDisp.style.borderColor = '#6366F1';
+        motorDisp.style.background = 'rgba(99, 102, 241, 0.1)';
+
+        title.textContent = 'State: Coasting / Idle';
+        body.textContent = 'All 4 MOSFET gates are de-energized. The motor terminals float freely, allowing the motor to spin down gradually under natural mechanical friction.';
+      }
+    }
+
+    /* =========================================================
+       6. Wireless Protocol Advisor
+       ========================================================= */
+    function evaluateWirelessStack() {
+      const range = document.getElementById('wRange').value;
+      const power = document.getElementById('wPower').value;
+      const data = document.getElementById('wData').value;
+      const output = document.getElementById('wirelessRecommendation');
+
+      if (range === 'long') {
+        output.innerHTML = `<strong style="color:#34D399; font-size:1.1rem;">Recommended: LoRa / LoRaWAN (Sub-GHz)</strong><br>
+        <span style="color:#CBD5E1;">Your distance (>2 km) requires Sub-GHz Chirp Spread Spectrum modulation. LoRa penetrates dense structures and achieves 10+ km link budgets on microamp power budgets. Ensure payload size matches duty-cycle regional regulations (e.g. 1% duty cycle in EU 868MHz).</span>`;
+      } else if (data === 'high') {
+        output.innerHTML = `<strong style="color:#FBBF24; font-size:1.1rem;">Recommended: Wi-Fi (802.11 b/g/n / Wi-Fi 6)</strong><br>
+        <span style="color:#CBD5E1;">Megabyte streaming and high-speed telemetry cannot fit on BLE or Zigbee. Wi-Fi provides standard TCP/IP network sockets natively. Note: Requires ${power==='coin'?'mains/rechargeable LiPo (Coin cells cannot sustain Wi-Fi's 200mA TX current spikes)':'sufficient power design'}.</span>`;
+      } else if (range === 'short' && power === 'coin') {
+        output.innerHTML = `<strong style="color:#60A5FA; font-size:1.1rem;">Recommended: BLE 5.x (Bluetooth Low Energy)</strong><br>
+        <span style="color:#CBD5E1;">Optimized for ultra-low duty cycles and small packet bursts. Direct pairing with smartphones and tablets out of the box via standard GATT services without requiring external gateways.</span>`;
+      } else {
+        output.innerHTML = `<strong style="color:#A78BFA; font-size:1.1rem;">Recommended: Zigbee / Thread (IEEE 802.15.4) Mesh</strong><br>
+        <span style="color:#CBD5E1;">Medium-range, self-healing multi-hop mesh network. If one node drops, packets automatically re-route through adjacent router nodes to reach the gateway. Ideal for smart buildings and industrial sensor arrays.</span>`;
+      }
+    }
+
+    /* =========================================================
+       7. 15-Question Quiz Generator & Evaluation
+       ========================================================= */
+    const quizData = [
+      {
+        q: "In asynchronous UART communication, how does the receiver accurately sample data bits despite minor baud clock drift between devices?",
+        opts: [
+          "It samples data on an external shared clock wire.",
+          "It uses a 16× oversampling clock to detect the falling edge of the Start bit and samples at the center (tick 8).",
+          "It waits for an ACK packet after each bit.",
+          "It automatically shifts to SPI mode when drift occurs."
+        ],
+        answer: 1,
+        exp: "UART uses a 16× baud rate clock generator. When a falling edge is detected on the RX line (Start bit), a hardware counter validates the Start bit at tick 8, then samples subsequent bits at ticks 7, 8, and 9 using 3-sample majority voting."
+      },
+      {
+        q: "What is the critical hardware reason why an I²C bus requires external pull-up resistors on both SDA and SCL?",
+        opts: [
+          "To step down 5V signals to 3.3V.",
+          "Because I²C drivers use Open-Drain / Open-Collector stages that can only pull lines LOW, relying on resistors to float HIGH.",
+          "To terminate differential signal reflections like in CAN.",
+          "To provide power to peripheral sensors over the data wire."
+        ],
+        answer: 1,
+        exp: "I²C pins are configured as Open-Drain. When a device transmits '1', it simply releases the line. The external pull-up resistor pulls the bus voltage up to VDD. This allows multi-master Wire-AND arbitration and prevents destructive short circuits when multiple nodes transmit simultaneously."
+      },
+      {
+        q: "In SPI Mode 0, what are the logic states of CPOL (Clock Polarity) and CPHA (Clock Phase)?",
+        opts: [
+          "CPOL = 0 (Idles LOW), CPHA = 0 (Sampled on 1st/rising edge)",
+          "CPOL = 1 (Idles HIGH), CPHA = 0 (Sampled on 1st/falling edge)",
+          "CPOL = 0 (Idles LOW), CPHA = 1 (Sampled on 2nd/falling edge)",
+          "CPOL = 1 (Idles HIGH), CPHA = 1 (Sampled on 2nd/rising edge)"
+        ],
+        answer: 0,
+        exp: "SPI Mode 0 is CPOL=0 (SCK clock rests LOW when inactive) and CPHA=0 (data is captured on the leading/first clock transition, which is the rising edge)."
+      },
+      {
+        q: "During CAN bus arbitration between two transmitting ECUs, how is collision resolved without destroying data frames?",
+        opts: [
+          "The transmitter with the higher frequency clock wins the frame.",
+          "Dominant bits (Logic 0) overwrite Recessive bits (Logic 1); a node sending a Recessive bit that senses a Dominant bus state immediately yields and backs off.",
+          "Both nodes abort transmission and wait a random backoff time like Ethernet CSMA/CD.",
+          "The master MCU polls each node to grant permission."
+        ],
+        answer: 1,
+        exp: "CAN uses Non-Destructive Bit-wise Arbitration (CSMA/NBA). Dominant (0) physically overpowers Recessive (1). Lower numerical identifier values have more leading dominant bits, winning priority without dropping a single microsecond of bus bandwidth."
+      },
+      {
+        q: "What fundamental architectural upgrade does CAN FD introduce over classic CAN 2.0B?",
+        opts: [
+          "Replaces 2-wire copper differential with 4-wire optical fiber.",
+          "Increases payload up to 64 bytes and switches to higher bitrates (2-8 Mbps) during the data phase via the BRS bit.",
+          "Eliminates the CRC checksum field to save time.",
+          "Allows master-slave polling only."
+        ],
+        answer: 1,
+        exp: "CAN FD retains the standard 1 Mbps limit during the arbitration phase (so propagation delay across long bus topologies is maintained), but switches clock speeds via Bit Rate Switch (BRS) to 2-8 Mbps for the data payload, expanding payload size from 8 bytes up to 64 bytes."
+      },
+      {
+        q: "Why are 120 Ω termination resistors strictly placed at the two physical ends of a CAN bus cable?",
+        opts: [
+          "To limit current from the battery to 10 mA.",
+          "To match the characteristic impedance of the twisted-pair cable and eliminate signal reflections.",
+          "To step up the differential voltage to 12V.",
+          "To provide ESD lightning suppression."
+        ],
+        answer: 1,
+        exp: "At high baud rates, the cable acts as a transmission line. High-speed edges bounce off open cable ends and reflect back, creating destructive interference that corrupts bits. A 120 Ω resistor at each end (yielding a 60 Ω parallel load) absorbs the wave energy."
+      },
+      {
+        q: "In USB 2.0 Full-Speed signaling, what physical mechanism does a device use to announce its presence upon plugging into a Host port?",
+        opts: [
+          "It pulses the 5V VBUS rail three times.",
+          "It pulls the D+ data line HIGH with an internal 1.5 kΩ resistor to 3.3V.",
+          "It immediately sends a 'Hello Host' packet at 480 Mbps.",
+          "It grounds the D- pin."
+        ],
+        answer: 1,
+        exp: "A USB Full-Speed device (12 Mbps) attaches a 1.5 kΩ pull-up resistor to the D+ line. Low-Speed devices (1.5 Mbps) pull up the D- line instead. The Host senses this voltage divider on its downstream pull-down resistors to detect attachment."
+      },
+      {
+        q: "In embedded systems interfacing with 10/100 Ethernet, what is the primary advantage of RMII over legacy MII?",
+        opts: [
+          "RMII eliminates the need for an external PHY chip.",
+          "RMII reduces the required pin count from 16 pins down to 7-9 pins by multiplexing 2-bit data at 50 MHz.",
+          "RMII operates over wireless 2.4 GHz frequencies.",
+          "RMII increases maximum cable length from 100 meters to 1 kilometer."
+        ],
+        answer: 1,
+        exp: "RMII (Reduced Media Independent Interface) uses a 50 MHz reference clock and 2-bit wide TX and RX data buses (TXD[1:0], RXD[1:0]), cutting the interface pin count from 16 pins down to just 7-9 pins on the MCU package."
+      },
+      {
+        q: "Why does a relay or solenoid coil require a reverse-biased flyback diode connected across its terminals?",
+        opts: [
+          "To speed up relay contact closing time.",
+          "To safely clamp and recirculate the massive negative inductive kickback voltage spike ($V = -L \frac{di}{dt}$) generated when turning off.",
+          "To convert AC current to DC current.",
+          "To illuminate an LED indicator."
+        ],
+        answer: 1,
+        exp: "Inductors resist instantaneous changes in current ($V = -L \frac{di}{dt}$). When a driving transistor shuts off, the collapsing magnetic field can produce several hundred volts of reverse spike that exceeds the MOSFET's breakdown rating ($V_{DS(max)}$). The flyback diode safely recirculates current through the coil resistance."
+      },
+      {
+        q: "In an H-bridge motor driver, what dangerous fault occurs if the High-Side and Low-Side MOSFETs of the same half-bridge turn ON simultaneously?",
+        opts: [
+          "Thermal runaway in the motor rotor.",
+          "Shoot-through: A direct dead-short from the power supply rail to GND that destroys the MOSFETs.",
+          "The motor spins at twice the rated RPM.",
+          "The back-EMF voltage reverses phase."
+        ],
+        answer: 1,
+        exp: "Shoot-through (or cross-conduction) happens when both transistors in a leg conduct simultaneously, shorting VCC directly to GND. To prevent this, MCU PWM timers insert a programmable hardware 'Dead-Time' delay."
+      },
+      {
+        q: "What is the primary function of an Instrumentation Amplifier (In-Amp) in sensor measurement circuits?",
+        opts: [
+          "To convert analog voltages into binary pulses.",
+          "To provide extremely high Common-Mode Rejection Ratio (CMRR) and high balanced input impedance for tiny differential signals (e.g. Wheatstone bridges).",
+          "To step down 24V industrial sensor signals to 3.3V.",
+          "To oscillate at a fixed carrier frequency."
+        ],
+        answer: 1,
+        exp: "Instrumentation amplifiers (typically built with 3 op-amps) amplify tiny microvolt differential signals from sensor bridges while rejecting common-mode noise and 50/60 Hz mains hum that appears on both inputs equally, offering CMRR often exceeding 100 dB."
+      },
+      {
+        q: "According to the Nyquist-Shannon sampling theorem, what is the required relationship between the sampling rate ($f_s$) and the maximum signal frequency ($f_{max}$)?",
+        opts: [
+          "$f_s \le f_{max}$",
+          "$f_s \ge 2 \times f_{max}$",
+          "$f_s = \frac{f_{max}}{4}$",
+          "$f_s = \pi \times f_{max}$"
+        ],
+        answer: 1,
+        exp: "The Nyquist sampling criterion states that the sampling frequency must be at least twice the highest frequency component present in the analog signal ($f_s \ge 2 f_{max}$) to avoid aliasing."
+      },
+      {
+        q: "In a bidirectional level shifter circuit using a single N-channel MOSFET between 3.3V and 5V buses, what turns the MOSFET on when the 3.3V side pulls LOW?",
+        opts: [
+          "An external microcontroller interrupt.",
+          "The Gate remains fixed at 3.3V; pulling the Source to 0V makes $V_{GS} = 3.3\text{V} > V_{th}$, fully conducting the channel to pull the 5V Drain down to 0V.",
+          "The Drain-Source breakdown avalanche.",
+          "The internal pull-up resistor heats up."
+        ],
+        answer: 1,
+        exp: "The MOSFET Gate is permanently biased at 3.3V. When the 3.3V device pulls the line LOW (0V), the Source voltage drops to 0V. Hence, $V_{GS} = 3.3\text{V} - 0\text{V} = 3.3\text{V}$, which exceeds the threshold voltage $V_{th}$ and conducts the channel."
+      },
+      {
+        q: "Which wireless protocol is specifically designed for long-range (2–15 km) low-bandwidth telemetry powered by years of battery life?",
+        opts: [
+          "Wi-Fi 6 (802.11ax)",
+          "LoRa / LoRaWAN (Sub-GHz Chirp Spread Spectrum)",
+          "Bluetooth Classic",
+          "Ultra-Wideband (UWB)"
+        ],
+        answer: 1,
+        exp: "LoRa uses proprietary Chirp Spread Spectrum (CSS) modulation in Sub-GHz unlicensed bands (868/915 MHz). It can decode signals up to 20 dB below the RF noise floor, achieving 15+ km line-of-sight range with multi-year battery life on low-data sensors."
+      },
+      {
+        q: "What technique is used in advanced stepper motor drivers to eliminate mechanical resonance, reduce vibration, and produce whisper-quiet rotation?",
+        opts: [
+          "Driving the coils with 120V AC directly.",
+          "Microstepping: Controlling dual H-bridge currents with sinusoidal and cosinusoidal PWM waveforms.",
+          "Permanently shunting both motor coils to ground.",
+          "Increasing the step angle from 1.8° to 90°."
+        ],
+        answer: 1,
+        exp: "Microstepping subdivides full mechanical steps by modulating coil currents using sinusoidal and cosinusoidal PWM duty cycles (e.g. 1/16, 1/64, 1/256 microstepping), rotating the stator magnetic vector smoothly without violent mechanical shock."
+      }
+    ];
+
+    let userAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      quizData.forEach((qObj, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'quiz-card';
+
+        let optsHtml = '';
+        qObj.opts.forEach((optText, oIdx) => {
+          optsHtml += `
+            <div class="quiz-opt" id="opt_${qIdx}_${oIdx}" onclick="selectQuizOpt(${qIdx}, ${oIdx})">
+              <span style="font-family:var(--font-mono); font-weight:bold; color:var(--text-muted);">${String.fromCharCode(65 + oIdx)}.</span>
+              <span>${optText}</span>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="quiz-q-title">
+            <span class="quiz-q-num">Q${qIdx + 1}.</span>
+            <span>${qObj.q}</span>
+          </div>
+          <div class="quiz-options">${optsHtml}</div>
+          <div class="quiz-explanation" id="exp_${qIdx}">
+            <strong>💡 Technical Hardware Explanation:</strong><br>
+            ${qObj.exp}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function selectQuizOpt(qIdx, selectedOptIdx) {
+      if (userAnswers[qIdx] !== undefined) return; // Prevent re-answering
+      userAnswers[qIdx] = selectedOptIdx;
+
+      const qObj = quizData[qIdx];
+      const correctIdx = qObj.answer;
+
+      const selectedEl = document.getElementById(`opt_${qIdx}_${selectedOptIdx}`);
+      const correctEl = document.getElementById(`opt_${qIdx}_${correctIdx}`);
+      const expEl = document.getElementById(`exp_${qIdx}`);
+
+      if (selectedOptIdx === correctIdx) {
+        selectedEl.classList.add('correct');
+      } else {
+        selectedEl.classList.add('incorrect');
+        correctEl.classList.add('correct');
+      }
+
+      expEl.style.display = 'block';
+      updateQuizScore();
+    }
+
+    function updateQuizScore() {
+      let score = 0;
+      let totalAnswered = 0;
+
+      for (let i = 0; i < quizData.length; i++) {
+        if (userAnswers[i] !== undefined) {
+          totalAnswered++;
+          if (userAnswers[i] === quizData[i].answer) {
+            score++;
+          }
+        }
+      }
+
+      document.getElementById('quizScoreText').textContent = `${score} / ${quizData.length}`;
+
+      const feedback = document.getElementById('quizFeedbackText');
+      if (totalAnswered === quizData.length) {
+        const pct = (score / quizData.length) * 100;
+        if (pct >= 85) {
+          feedback.innerHTML = `<span style="color:#34D399; font-weight:bold;">🏆 Outstanding Mastery! (${pct.toFixed(0)}%)</span> You possess industry-level competence in embedded protocols, signal conditioning, and hardware power drives!`;
+        } else if (pct >= 60) {
+          feedback.innerHTML = `<span style="color:#FBBF24; font-weight:bold;">⚡ Strong Foundation! (${pct.toFixed(0)}%)</span> Good working grasp of serial buses and motor protection. Review CAN arbitration and op-amp filters.`;
+        } else {
+          feedback.innerHTML = `<span style="color:#F43F5E; font-weight:bold;">📚 Further Review Advised (${pct.toFixed(0)}%)</span> Review the interactive timing diagrams and circuit protection mechanisms above.`;
+        }
+      } else {
+        feedback.textContent = `Completed ${totalAnswered} of ${quizData.length} questions.`;
+      }
+    }
+
+    // Initialize all visual components on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderUartFrame();
+      updateSpiDiagram();
+      updateFilterCalc();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microcontroller Architecture — ARM Cortex-M, Silicon Peripherals & Real-Time Hardware</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-base: #0A0E1A;
+  --bg-card: rgba(16, 23, 41, 0.82);
+  --bg-card-hover: rgba(24, 34, 58, 0.92);
+  --bg-subtle: #111827;
+  --bg-surface: #1E293B;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(99, 102, 241, 0.5);
+  
+  --primary: #6366F1;
+  --primary-glow: rgba(99, 102, 241, 0.35);
+  --primary-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
+  
+  --cyan: #06B6D4;
+  --cyan-glow: rgba(6, 182, 212, 0.35);
+  --mint: #10B981;
+  --mint-glow: rgba(16, 185, 129, 0.3);
+  --amber: #F59E0B;
+  --coral: #F43F5E;
+  --violet: #8B5CF6;
+  --blue: #3B82F6;
+  
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --text-dim: #64748B;
+  
+  --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-main);
+  background: var(--bg-base);
+  color: var(--text-main);
+  line-height: 1.6;
+  background-image: 
+    radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 30%, rgba(6, 182, 212, 0.1) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--cyan); text-decoration: none; transition: all 0.2s; }
+a:hover { color: #67E8F9; }
+button, input, select { font: inherit; }
+
+/* Sticky Header */
+.navbar {
+  position: sticky; top: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px clamp(20px, 4vw, 56px);
+  background: rgba(10, 14, 26, 0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.brand-group { display: flex; align-items: center; gap: 14px; }
+.logo-chip {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: var(--primary-gradient);
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 1.15rem; font-weight: 800; color: #FFF;
+  box-shadow: 0 0 24px var(--primary-glow);
+}
+.brand-title { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+.brand-title span { color: var(--cyan); }
+
+.nav-links { display: flex; align-items: center; gap: 6px; }
+.nav-pill {
+  padding: 7px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  color: var(--text-muted); transition: all 0.2s; border: 1px solid transparent;
+}
+.nav-pill:hover, .nav-pill.active {
+  background: rgba(255, 255, 255, 0.06); color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.nav-pill.active {
+  background: rgba(99, 102, 241, 0.15); color: #A5B4FC;
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+/* Hero Section */
+.hero-wrapper {
+  max-width: 1440px; margin: 0 auto;
+  padding: 68px 24px 56px;
+  display: grid; grid-template-columns: 1.2fr 0.8fr;
+  align-items: center; gap: 48px;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #A5B4FC; font-size: 0.78rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px;
+}
+h1 {
+  font-size: clamp(2.5rem, 4.8vw, 4.2rem); font-weight: 800;
+  letter-spacing: -0.04em; line-height: 1.12; margin-bottom: 20px;
+}
+.gradient-text {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-desc {
+  font-size: 1.15rem; color: var(--text-muted); max-width: 640px;
+  line-height: 1.7; margin-bottom: 32px;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 36px; }
+.btn-glow {
+  padding: 13px 26px; border-radius: var(--radius-md);
+  background: var(--primary-gradient); color: #FFF;
+  font-size: 0.95rem; font-weight: 700; border: none; cursor: pointer;
+  box-shadow: 0 4px 20px var(--primary-glow); transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-glow:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(99, 102, 241, 0.55); color: #FFF; }
+.btn-glass {
+  padding: 13px 24px; border-radius: var(--radius-md);
+  background: var(--bg-card); color: var(--text-main);
+  font-size: 0.95rem; font-weight: 700; border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-glass:hover { background: var(--bg-card-hover); border-color: rgba(255, 255, 255, 0.2); }
+
+/* Hero Visual: Interactive MCU Package Die */
+.hero-visual-card {
+  position: relative; border-radius: 28px;
+  background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
+  padding: 26px; backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#dieSvg { width: 100%; max-width: 340px; height: 340px; display: block; }
+
+/* Main Content Layout */
+.content-container { max-width: 1440px; margin: 0 auto; padding: 0 24px 100px; }
+.section-block { padding-top: 80px; scroll-margin-top: 80px; }
+.section-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--cyan); margin-bottom: 8px; font-family: var(--font-mono);
+}
+h2 {
+  font-size: clamp(2rem, 3.4vw, 2.7rem); font-weight: 800; letter-spacing: -0.03em;
+  margin-bottom: 12px;
+}
+.section-lead {
+  font-size: 1.05rem; color: var(--text-muted); max-width: 860px;
+  line-height: 1.7; margin-bottom: 30px;
+}
+h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 12px; }
+h4 { font-size: 1.05rem; font-weight: 750; margin-bottom: 8px; color: var(--text-main); }
+
+/* Glass Cards */
+.glass-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 28px;
+  backdrop-filter: blur(16px); position: relative; overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.glass-card:hover { border-color: rgba(255, 255, 255, 0.14); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+/* Data Tables */
+.table-wrap {
+  width: 100%; overflow-x: auto; margin: 20px 0;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: #080D1A;
+}
+table.tech-table {
+  width: 100%; border-collapse: collapse; text-align: left;
+  font-size: 0.88rem; min-width: 660px;
+}
+table.tech-table th {
+  background: rgba(30, 41, 59, 0.6); padding: 12px 16px;
+  color: var(--cyan); font-weight: 750; border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 0.82rem; text-transform: uppercase;
+}
+table.tech-table td {
+  padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-muted); vertical-align: top;
+}
+table.tech-table tr:last-child td { border-bottom: none; }
+table.tech-table tr:hover td { background: rgba(99, 102, 241, 0.08); color: var(--text-main); }
+
+/* Code Boxes */
+.code-shell {
+  background: #050811; border: 1px solid var(--border); border-radius: var(--radius-md);
+  overflow: hidden; margin: 16px 0;
+}
+.code-shell-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px; background: rgba(30, 41, 59, 0.5);
+  font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);
+}
+.code-shell pre {
+  margin: 0; padding: 18px; font-family: var(--font-mono); font-size: 0.88rem;
+  color: #E2E8F0; line-height: 1.65; overflow-x: auto;
+}
+
+/* Badges & Callouts */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 700; font-family: var(--font-mono);
+  background: rgba(99, 102, 241, 0.12); color: #A5B4FC; border: 1px solid rgba(99, 102, 241, 0.3);
+}
+.badge-cyan { background: rgba(6, 182, 212, 0.12); color: var(--cyan); border-color: rgba(6, 182, 212, 0.3); }
+.badge-mint { background: rgba(16, 185, 129, 0.12); color: var(--mint); border-color: rgba(16, 185, 129, 0.3); }
+.badge-amber { background: rgba(245, 158, 11, 0.12); color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
+.badge-coral { background: rgba(244, 63, 94, 0.12); color: var(--coral); border-color: rgba(244, 63, 94, 0.3); }
+
+.callout {
+  padding: 18px 22px; margin: 22px 0; border-radius: 0 12px 12px 0;
+  border-left: 4px solid var(--primary); background: rgba(99, 102, 241, 0.08);
+  color: #C7D2FE; font-size: 0.92rem; line-height: 1.65;
+}
+.callout strong { color: #FFF; }
+
+/* =============================================================
+   MODULE 01: BUS MATRIX INTERCONNECT SIMULATOR
+   ============================================================= */
+.bus-interactive-stage {
+  background: #050812; border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 22px; margin: 20px 0;
+}
+.bus-controls-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+}
+.bus-btn {
+  padding: 8px 16px; border-radius: var(--radius-sm); background: #131D31;
+  border: 1px solid var(--border); color: var(--text-muted); font-size: 0.84rem;
+  font-weight: 700; cursor: pointer; transition: all 0.15s ease; font-family: var(--font-mono);
+}
+.bus-btn.active {
+  background: var(--primary); color: #FFF; border-color: var(--primary);
+  box-shadow: 0 0 14px var(--primary-glow);
+}
+#busCanvas { width: 100%; height: 260px; display: block; border-radius: 8px; background: #060914; }
+
+/* =============================================================
+   MODULE 02: CPU REGISTER BANK & PIPELINE INSPECTOR
+   ============================================================= */
+.cpu-reg-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0;
+}
+.reg-card {
+  background: #070B14; border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; cursor: pointer; transition: all 0.15s ease;
+}
+.reg-card:hover, .reg-card.active {
+  border-color: var(--cyan); background: rgba(6, 182, 212, 0.1);
+}
+.reg-name { font-size: 0.78rem; font-weight: 800; color: var(--cyan); font-family: var(--font-mono); }
+.reg-val { font-size: 0.95rem; font-weight: 700; color: var(--text-main); font-family: var(--font-mono); margin-top: 3px; }
+.reg-desc { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+
+/* =============================================================
+   MODULE 03: 4GB MEMORY MAP & LINKER EXPLORER
+   ============================================================= */
+.mem-map-visual {
+  display: grid; grid-template-columns: 280px 1fr; gap: 24px; margin-top: 18px;
+}
+.mem-stack-bar {
+  display: flex; flex-direction: column; height: 360px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;
+}
+.mem-slice {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; font-family: var(--font-mono); font-size: 0.78rem;
+  font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+}
+.mem-slice:hover { filter: brightness(1.25); }
+.mem-slice.active { outline: 2px solid #FFF; z-index: 2; }
+.slice-system { background: #4338CA; color: #E0E7FF; flex: 1.2; }
+.slice-periph { background: #0E7490; color: #CFFAFE; flex: 2.2; }
+.slice-sram   { background: #047857; color: #D1FAE5; flex: 2.5; }
+.slice-flash  { background: #B45309; color: #FEF3C7; flex: 2.5; }
+
+/* =============================================================
+   MODULE 05: GPIO PIN TRANSISTOR SCHEMATIC SIMULATOR
+   ============================================================= */
+.gpio-stage {
+  background: #060914; border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 24px; margin: 18px 0;
+}
+#gpioSvg { width: 100%; height: 260px; display: block; }
+.gpio-control-bar {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px;
+}
+.gpio-toggle-btn {
+  padding: 8px 16px; border-radius: var(--radius-sm); background: #1E293B;
+  border: 1.5px solid var(--border); color: var(--text-main); font-family: var(--font-mono);
+  font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+}
+.gpio-toggle-btn.active {
+  background: var(--mint); color: #042523; border-color: var(--mint); font-weight: 800;
+  box-shadow: 0 0 12px var(--mint-glow);
+}
+
+/* =============================================================
+   MODULE 06: TIMERS & PWM LIVE WAVEFORM GENERATOR
+   ============================================================= */
+.timer-slider-group {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px;
+}
+.slider-card {
+  background: #080D1A; border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 16px;
+}
+.slider-card label {
+  display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700;
+  color: var(--cyan); margin-bottom: 10px; font-family: var(--font-mono);
+}
+.custom-range {
+  width: 100%; accent-color: var(--primary); cursor: pointer;
+}
+#pwmCanvas { width: 100%; height: 180px; display: block; border-radius: 8px; background: #050811; border: 1px solid var(--border); }
+
+/* =============================================================
+   MODULE 07: ADC & SAR STEP-BY-STEP CONVERTER ENGINE
+   ============================================================= */
+.adc-stage {
+  background: #050812; border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 22px; margin: 18px 0;
+}
+#adcSvg { width: 100%; height: 230px; display: block; }
+
+/* =============================================================
+   MODULE 08: NVIC & TAIL-CHAINING LATENCY SIMULATOR
+   ============================================================= */
+.nvic-timeline-wrap {
+  background: #060914; border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 20px; margin: 18px 0;
+}
+#nvicCanvas { width: 100%; height: 180px; display: block; border-radius: 8px; background: #050811; }
+
+/* =============================================================
+   MODULE 09: 15-QUESTION TECHNICAL EXAMINATION
+   ============================================================= */
+.quiz-header {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+}
+.quiz-opt-btn {
+  display: flex; align-items: flex-start; gap: 14px; text-align: left;
+  padding: 16px 20px; border-radius: var(--radius-md);
+  background: rgba(30, 41, 59, 0.4); border: 1.5px solid var(--border);
+  color: var(--text-main); font-size: 0.94rem; cursor: pointer; transition: all 0.15s ease;
+  line-height: 1.5; margin-bottom: 10px; width: 100%;
+}
+.quiz-opt-btn:hover { border-color: var(--cyan); background: rgba(30, 41, 59, 0.7); }
+.quiz-opt-idx {
+  min-width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06); display: grid; place-items: center;
+  font-family: var(--font-mono); font-weight: 800; font-size: 0.8rem; color: var(--cyan);
+}
+.quiz-opt-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--mint); }
+.quiz-opt-btn.correct .quiz-opt-idx { background: var(--mint); color: #042523; }
+.quiz-opt-btn.wrong { background: rgba(244, 63, 94, 0.2); border-color: var(--coral); }
+.quiz-opt-btn.wrong .quiz-opt-idx { background: var(--coral); color: #FFF; }
+
+.feedback-alert {
+  padding: 16px 20px; border-radius: var(--radius-md); margin: 18px 0;
+  display: none; font-size: 0.92rem; line-height: 1.6;
+}
+.feedback-alert.show { display: block; animation: fadeIn 0.2s ease; }
+.feedback-alert.corr { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--mint); color: #D1FAE5; }
+.feedback-alert.inc { background: rgba(244, 63, 94, 0.15); border: 1px solid var(--coral); color: #FFE4E6; }
+
+/* Responsive adjustments */
+@media (max-width: 1080px) {
+  .hero-wrapper { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .mem-map-visual { grid-template-columns: 1fr; }
+  .timer-slider-group { grid-template-columns: 1fr; }
+  .cpu-reg-grid { grid-template-columns: 1fr 1fr; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="navbar">
+  <div class="brand-group">
+    <div class="logo-chip">ARM</div>
+    <div class="brand-title">Microcontroller Architecture <span>// CORTEX-M LAB</span></div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-pill active" href="#cortex">01 Core &amp; Bus</a>
+    <a class="nav-pill" href="#cpu">02 CPU &amp; Registers</a>
+    <a class="nav-pill" href="#memory">03 Memory Map</a>
+    <a class="nav-pill" href="#registers">04 MMIO Registers</a>
+    <a class="nav-pill" href="#gpio">05 GPIO Circuit</a>
+    <a class="nav-pill" href="#timers">06 Timers &amp; PWM</a>
+    <a class="nav-pill" href="#adc">07 SAR ADC</a>
+    <a class="nav-pill" href="#interrupts">08 NVIC Interrupts</a>
+    <a class="nav-pill" href="#quiz">09 Exam Quiz</a>
+  </div>
+  <a class="btn-glow" style="padding:8px 18px;font-size:0.84rem" href="#quiz">15-Q Quiz 📝</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero-wrapper">
+  <div>
+    <div class="hero-eyebrow">Interactive Silicon Architecture Masterclass</div>
+    <h1>Inside the 32-Bit Microcontroller: <span class="gradient-text">Silicon to Software</span></h1>
+    <p class="hero-desc">
+      A comprehensive deep dive into the heart of modern embedded systems. Explore the <strong>ARM Cortex-M core, CPU register banks, unified 4GB memory map, push-pull GPIO silicon drivers, hardware timers/PWM, successive approximation ADCs</strong>, and sub-microsecond <strong>NVIC interrupt tail-chaining</strong>.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-glow" href="#cortex">Explore Core &amp; Bus Matrix ⚡</a>
+      <a class="btn-glass" href="#gpio">Simulate GPIO Transistors 🎛️</a>
+      <a class="btn-glass" href="#timers">Generate Live PWM 📈</a>
+      <a class="btn-glass" href="#quiz">Take Technical Exam 📝</a>
+    </div>
+  </div>
+
+  <div class="hero-visual-card">
+    <svg id="dieSvg" viewBox="0 0 340 340">
+      <!-- Silicon Substrate -->
+      <rect x="50" y="50" width="240" height="240" rx="20" fill="#0B132B" stroke="#6366F1" stroke-width="2.5"/>
+      <rect x="65" y="65" width="210" height="210" rx="14" fill="#060914" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+      
+      <!-- Core Blocks -->
+      <rect x="80" y="80" width="85" height="65" rx="8" fill="rgba(99, 102, 241, 0.2)" stroke="#818CF8" stroke-width="1.5"/>
+      <text x="122" y="108" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" text-anchor="middle">CPU CORE</text>
+      <text x="122" y="126" fill="#A5B4FC" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">Cortex-M4</text>
+
+      <rect x="175" y="80" width="85" height="65" rx="8" fill="rgba(6, 182, 212, 0.18)" stroke="#06B6D4" stroke-width="1.5"/>
+      <text x="217" y="108" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" text-anchor="middle">NVIC</text>
+      <text x="217" y="126" fill="#67E8F9" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">Tail-Chain</text>
+
+      <rect x="80" y="155" width="85" height="55" rx="8" fill="rgba(16, 185, 129, 0.18)" stroke="#10B981" stroke-width="1.5"/>
+      <text x="122" y="180" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" text-anchor="middle">SRAM</text>
+      <text x="122" y="196" fill="#6EE7B7" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">128 KB</text>
+
+      <rect x="175" y="155" width="85" height="55" rx="8" fill="rgba(245, 158, 11, 0.18)" stroke="#F59E0B" stroke-width="1.5"/>
+      <text x="217" y="180" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" text-anchor="middle">FLASH</text>
+      <text x="217" y="196" fill="#FDE68A" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">512 KB</text>
+
+      <!-- Bus Interconnect Strip -->
+      <rect x="80" y="220" width="180" height="40" rx="8" fill="rgba(139, 92, 246, 0.2)" stroke="#A78BFA" stroke-width="1.5"/>
+      <text x="170" y="242" fill="#E9D5FF" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" text-anchor="middle">AHB / APB BUS MATRIX</text>
+      <text x="170" y="254" fill="#C4B5FD" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">GPIO · TIMERS · ADC · UART</text>
+
+      <!-- Die Pins -->
+      <g stroke="#38BDF8" stroke-width="2">
+        <line x1="20" y1="80" x2="50" y2="80"/><line x1="20" y1="120" x2="50" y2="120"/><line x1="20" y1="160" x2="50" y2="160"/><line x1="20" y1="200" x2="50" y2="200"/><line x1="20" y1="240" x2="50" y2="240"/>
+        <line x1="290" y1="80" x2="320" y2="80"/><line x1="290" y1="120" x2="320" y2="120"/><line x1="290" y1="160" x2="320" y2="160"/><line x1="290" y1="200" x2="320" y2="200"/><line x1="290" y1="240" x2="320" y2="240"/>
+        <line x1="80" y1="20" x2="80" y2="50"/><line x1="140" y1="20" x2="140" y2="50"/><line x1="200" y1="20" x2="200" y2="50"/><line x1="260" y1="20" x2="260" y2="50"/>
+        <line x1="80" y1="290" x2="80" y2="320"/><line x1="140" y1="290" x2="140" y2="320"/><line x1="200" y1="290" x2="200" y2="320"/><line x1="260" y1="290" x2="260" y2="320"/>
+      </g>
+    </svg>
+    <div style="font-family:var(--font-mono);font-size:0.84rem;color:var(--cyan);margin-top:14px;font-weight:700">
+      ARM Cortex-M Silicon Die Architecture
+    </div>
+  </div>
+</div>
+
+<div class="content-container">
+
+  <!-- =============================================================
+       MODULE 01: ARM CORTEX-M FAMILY & BUS ARCHITECTURE
+       ============================================================= -->
+  <section class="section-block" id="cortex">
+    <div class="section-tag">// MODULE 01</div>
+    <h2>ARM Cortex-M Architecture &amp; Multi-Layer Bus Matrix</h2>
+    <p class="section-lead">
+      ARM Cortex-M processors implement a 32-bit Harvard architecture with independent instruction (I-Code) and data (D-Code) buses, preventing memory bottlenecks. A multi-layer <strong>AHB (Advanced High-performance Bus)</strong> interconnect allows the CPU and DMA controllers to access Flash, SRAM, and APB peripheral bridges concurrently.
+    </p>
+
+    <!-- Bus Matrix Interactive Explorer -->
+    <div class="glass-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        <div>
+          <h3>Interactive Multi-Layer Bus Matrix Explorer</h3>
+          <p style="color:var(--text-muted);font-size:0.88rem">Click any initiator master or target slave below to trace its data path across the silicon bus:</p>
+        </div>
+        <div class="bus-controls-bar">
+          <button class="bus-btn active" onclick="highlightBusRoute('cpu_flash')">CPU ➔ Flash (I-Code)</button>
+          <button class="bus-btn" onclick="highlightBusRoute('cpu_sram')">CPU ➔ SRAM (D-Code)</button>
+          <button class="bus-btn" onclick="highlightBusRoute('dma_adc')">DMA ➔ ADC (SRAM Stream)</button>
+          <button class="bus-btn" onclick="highlightBusRoute('cpu_apb')">CPU ➔ APB Peripherals (GPIO/Timers)</button>
+        </div>
+      </div>
+
+      <div class="bus-interactive-stage">
+        <canvas id="busCanvas" width="1100" height="260"></canvas>
+      </div>
+
+      <div class="callout" id="busRouteExplanation">
+        <strong>Active Route: CPU Core ➔ Flash Memory via I-Code Bus</strong><br>
+        The CPU fetches 32-bit Thumb-2 instructions over a dedicated 32-bit I-Code AHB master port directly into the instruction prefetch buffer without interfering with data loads.
+      </div>
+    </div>
+
+    <!-- Cortex-M Profiles Comparison Table -->
+    <h3 style="margin-top:36px">Cortex-M Family Comparison: M0+ vs M3 vs M4 vs M7 vs M33</h3>
+    <div class="table-wrap">
+      <table class="tech-table">
+        <thead>
+          <tr>
+            <th>Core Profile</th>
+            <th>ISA &amp; Pipeline</th>
+            <th>FPU &amp; DSP</th>
+            <th>Max Clock</th>
+            <th>Target Applications</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cortex-M0 / M0+</strong></td>
+            <td>ARMv6-M (Thumb / 2-Stage pipeline)</td>
+            <td>None (Soft FPU)</td>
+            <td>~48 MHz</td>
+            <td>Ultra-low power sensor nodes, smart meters, battery toys</td>
+          </tr>
+          <tr>
+            <td><strong>Cortex-M3</strong></td>
+            <td>ARMv7-M (Thumb-2 / 3-Stage pipeline)</td>
+            <td>Hardware Divider &amp; Single-cycle MAC</td>
+            <td>~120 MHz</td>
+            <td>General purpose industrial controllers, white goods, appliances</td>
+          </tr>
+          <tr>
+            <td><strong>Cortex-M4</strong></td>
+            <td>ARMv7E-M (3-Stage pipeline + Branch speculation)</td>
+            <td>Single Precision FPU (FPv4-SP) + SIMD DSP</td>
+            <td>~180 MHz</td>
+            <td>Digital signal processing, motor FOC, audio processing, drone gyros</td>
+          </tr>
+          <tr>
+            <td><strong>Cortex-M7</strong></td>
+            <td>ARMv7E-M (6-Stage superscalar dual-issue pipeline)</td>
+            <td>Single/Double Precision FPU + L1 Cache (I/D)</td>
+            <td>~480+ MHz</td>
+            <td>High-performance automotive gateways, flight avionics, Edge AI</td>
+          </tr>
+          <tr>
+            <td><strong>Cortex-M33</strong></td>
+            <td>ARMv8-M (TrustZone for Silicon Security)</td>
+            <td>Optional FPU / DSP / Memory Protection Unit</td>
+            <td>~200 MHz</td>
+            <td>Secure IoT payment terminals, smart grid meters, cryptographic nodes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       MODULE 02: CPU CORE, REGISTERS & PIPELINE
+       ============================================================= -->
+  <section class="section-block" id="cpu">
+    <div class="section-tag">// MODULE 02</div>
+    <h2>CPU Core, Register Bank &amp; Execution Pipeline</h2>
+    <p class="section-lead">
+      The Cortex-M CPU core contains 16 core 32-bit registers (R0-R15) plus specialized status and control registers. Understanding which registers are caller-saved vs callee-saved (ARM Architecture Procedure Call Standard - AAPCS) is vital for writing assembly and interrupt service routines.
+    </p>
+
+    <!-- Register Bank Inspector -->
+    <div class="glass-card">
+      <h3>Interactive 32-Bit Core Register Inspector</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:16px">
+        Click any register below to inspect its role, AAPCS convention, and hardware usage:
+      </p>
+
+      <div class="cpu-reg-grid" id="cpuRegGrid">
+        <!-- Generated by JavaScript: R0 to R15 + xPSR + PRIMASK -->
+      </div>
+
+      <div class="insight-tray" id="regDetailTray" style="background:#070C18">
+        <h4 id="detailRegName" style="color:var(--cyan)">R13 / SP (Stack Pointer)</h4>
+        <p id="detailRegDesc" style="color:var(--text-muted);font-size:0.88rem;margin:6px 0">
+          ARM Cortex-M features banked stack pointers: <strong>MSP (Main Stack Pointer)</strong> used by OS kernel and exception/interrupt handlers, and <strong>PSP (Process Stack Pointer)</strong> used by user application tasks under an RTOS.
+        </p>
+        <span class="badge badge-mint" id="detailRegBadge">Banked Hardware Pointer</span>
+      </div>
+    </div>
+
+    <!-- 3-Stage Pipeline Stepper -->
+    <div class="glass-card" style="margin-top:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        <div>
+          <h3>Instruction Pipeline Execution Stepper (Fetch ➔ Decode ➔ Execute)</h3>
+          <p style="color:var(--text-muted);font-size:0.88rem">Watch an assembly instruction cycle through the 3 pipeline stages without stalling:</p>
+        </div>
+        <button class="btn-glow" style="padding:8px 16px;font-size:0.84rem" onclick="stepCpuPipeline()">▶ Step Clock Cycle</button>
+      </div>
+
+      <div class="grid-3" id="pipelineStages">
+        <div class="card" style="background:#060A14;border:1px solid var(--border);padding:18px;border-radius:12px" id="pipeStage1">
+          <span class="badge badge-cyan">Stage 1</span>
+          <h4 style="margin-top:6px">FETCH (I-Code Bus)</h4>
+          <div style="font-family:var(--font-mono);font-size:0.95rem;color:var(--text-main);margin-top:8px" id="pipeFetchText">LDR R0, [R1, #4]</div>
+          <p style="font-size:0.78rem;color:var(--text-dim);margin-top:4px">PC = 0x08000140 (Reads opcode from Flash)</p>
+        </div>
+
+        <div class="card" style="background:#060A14;border:1px solid var(--border);padding:18px;border-radius:12px" id="pipeStage2">
+          <span class="badge badge-amber">Stage 2</span>
+          <h4 style="margin-top:6px">DECODE</h4>
+          <div style="font-family:var(--font-mono);font-size:0.95rem;color:var(--text-main);margin-top:8px" id="pipeDecodeText">ADD R2, R2, #1</div>
+          <p style="font-size:0.78rem;color:var(--text-dim);margin-top:4px">Instruction decoder prepares ALU control</p>
+        </div>
+
+        <div class="card" style="background:#060A14;border:1px solid var(--border);padding:18px;border-radius:12px" id="pipeStage3">
+          <span class="badge badge-mint">Stage 3</span>
+          <h4 style="margin-top:6px">EXECUTE</h4>
+          <div style="font-family:var(--font-mono);font-size:0.95rem;color:var(--text-main);margin-top:8px" id="pipeExecText">STR R3, [R4, #0]</div>
+          <p style="font-size:0.78rem;color:var(--text-dim);margin-top:4px">ALU computation / Memory access / Flags updated</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       MODULE 03: MEMORY ORGANIZATION & MEMORY MAP
+       ============================================================= -->
+  <section class="section-block" id="memory">
+    <div class="section-tag">// MODULE 03</div>
+    <h2>Unified 4 GB Memory Map &amp; Linker Script Sections</h2>
+    <p class="section-lead">
+      ARM Cortex-M utilizes a fixed 4 GB linear address space from <code>0x00000000</code> to <code>0xFFFFFFFF</code>. Every memory block and peripheral register has a deterministic address assigned by silicon design:
+    </p>
+
+    <div class="glass-card">
+      <div class="mem-map-visual">
+        <!-- Interactive Vertical Map Slice -->
+        <div>
+          <h4 style="margin-bottom:10px;font-size:0.9rem;color:var(--text-muted)">4 GB Address Allocation:</h4>
+          <div class="mem-stack-bar">
+            <div class="mem-slice slice-system active" onclick="showMemDetail('system')">
+              <span>0xE0000000</span><span>System Space (NVIC / MPU)</span>
+            </div>
+            <div class="mem-slice slice-periph" onclick="showMemDetail('periph')">
+              <span>0x40000000</span><span>Peripherals (MMIO)</span>
+            </div>
+            <div class="mem-slice slice-sram" onclick="showMemDetail('sram')">
+              <span>0x20000000</span><span>SRAM (Variables / Stack)</span>
+            </div>
+            <div class="mem-slice slice-flash" onclick="showMemDetail('flash')">
+              <span>0x00000000</span><span>Code / Flash (Vector Table)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Panel -->
+        <div style="background:#060914;border:1px solid var(--border);border-radius:var(--radius-md);padding:24px" id="memDetailContent">
+          <span class="badge badge-cyan" id="memDetailBadge">0xE0000000 – 0xE00FFFFF (Private Peripheral Bus)</span>
+          <h3 id="memDetailTitle" style="margin-top:10px">System Control Space (SCS)</h3>
+          <p id="memDetailBody" style="color:var(--text-muted);line-height:1.7;margin-bottom:16px">
+            Contains internal core peripherals defined directly by ARM: the <strong>NVIC (Nested Vectored Interrupt Controller)</strong>, <strong>SysTick 24-bit system timer</strong>, <strong>MPU (Memory Protection Unit)</strong>, and <strong>SCB (System Control Block)</strong>. Access to this region is always privileged.
+          </p>
+          <div style="background:#0B132B;padding:12px 16px;border-radius:8px;font-family:var(--font-mono);font-size:0.84rem;color:#A5B4FC" id="memDetailKeyAddr">
+            NVIC_ISER0 (Interrupt Set Enable): <code>0xE000E100</code><br>
+            SysTick_CTRL (Timer Control): <code>0xE000E010</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Linker Script Memory Sections -->
+      <h3 style="margin-top:36px">Where Your Code Lives: Linker Sections (.text, .data, .bss, stack, heap)</h3>
+      <div class="grid-3" style="margin-top:16px">
+        <article class="card" style="background:#080D1A;border:1px solid var(--border);padding:20px;border-radius:12px">
+          <span class="badge badge-amber">Flash (ROM)</span>
+          <h4 style="margin-top:8px">.text &amp; .rodata</h4>
+          <p style="color:var(--text-muted);font-size:0.86rem;line-height:1.6">
+            • <strong>.text:</strong> Compiled machine code instructions.<br>
+            • <strong>.rodata:</strong> Read-only constants, string literals, and look-up tables. Lives permanently in Flash.
+          </p>
+        </article>
+
+        <article class="card" style="background:#080D1A;border:1px solid var(--border);padding:20px;border-radius:12px">
+          <span class="badge badge-mint">Flash ➔ SRAM at Boot</span>
+          <h4 style="margin-top:8px">.data section</h4>
+          <p style="color:var(--text-muted);font-size:0.86rem;line-height:1.6">
+            Initialized global and static variables (e.g. <code>int count = 10;</code>). Initial values are stored in Flash and copied into SRAM by the startup <code>Reset_Handler</code> before <code>main()</code> runs.
+          </p>
+        </article>
+
+        <article class="card" style="background:#080D1A;border:1px solid var(--border);padding:20px;border-radius:12px">
+          <span class="badge badge-cyan">SRAM Zeroed</span>
+          <h4 style="margin-top:8px">.bss, Stack &amp; Heap</h4>
+          <p style="color:var(--text-muted);font-size:0.86rem;line-height:1.6">
+            • <strong>.bss:</strong> Zero-initialized globals. Cleared to all zeros in RAM at startup.<br>
+            • <strong>Stack:</strong> Local function variables &amp; ISR context. Grows downward from top of SRAM.<br>
+            • <strong>Heap:</strong> <code>malloc()</code> memory. Grows upward toward stack.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       MODULE 04: REGISTERS & MEMORY-MAPPED I/O
+       ============================================================= -->
+  <section class="section-block" id="registers">
+    <div class="section-tag">// MODULE 04</div>
+    <h2>Memory-Mapped I/O Registers &amp; The volatile Keyword</h2>
+    <p class="section-lead">
+      In embedded microcontrollers, peripherals are controlled through memory addresses. There are no special I/O instructions: reading or writing to address <code>0x48000014</code> physically toggles output transistor gates on silicon pins!
+    </p>
+
+    <div class="grid-2">
+      <!-- Volatile Explanation -->
+      <div class="glass-card">
+        <span class="badge badge-coral">Critical Concept</span>
+        <h3 style="margin-top:8px">Why the volatile Keyword is Mandatory</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7;margin-bottom:14px">
+          When a C compiler optimizes code, it assumes memory only changes when your code modifies it. If you poll a hardware status register without <code>volatile</code>, the compiler caches the value in CPU register R0 and generates an infinite loop!
+        </p>
+        
+        <div class="code-shell">
+          <div class="code-shell-bar"><span>volatile_driver.c</span><button class="btn-glass" style="padding:4px 10px;font-size:0.75rem" onclick="copyCode(this, 'volSnippet')">Copy</button></div>
+          <pre id="volSnippet"><code>// WRONG: Compiler optimizes this into while(1) infinite loop!
+uint32_t *UART_SR = (uint32_t *)0x40004400;
+while ((*UART_SR &amp; (1 &lt;&lt; 5)) == 0); // BUG: CPU never re-reads memory!
+
+// CORRECT: Forces CPU to re-read physical memory every clock cycle
+volatile uint32_t *UART_SR = (volatile uint32_t *)0x40004400;
+while ((*UART_SR &amp; (1 &lt;&lt; 5)) == 0); // Re-reads register correctly!</code></pre>
+        </div>
+      </div>
+
+      <!-- Atomic Bit Manipulation: BSRR vs ODR -->
+      <div class="glass-card">
+        <span class="badge badge-mint">Race Condition Prevention</span>
+        <h3 style="margin-top:8px">Atomic Register Access (BSRR vs ODR)</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7;margin-bottom:14px">
+          Using <code>PORTA-&gt;ODR |= (1 &lt;&lt; 5);</code> is a <strong>Read-Modify-Write</strong> sequence taking 3 CPU instructions. If an interrupt fires between the Read and Write, the pin state gets corrupted! Microcontrollers solve this using <strong>BSRR (Bit Set/Reset Register)</strong>.
+        </p>
+
+        <div class="code-shell">
+          <div class="code-shell-bar"><span>atomic_bsrr.c</span><button class="btn-glass" style="padding:4px 10px;font-size:0.75rem" onclick="copyCode(this, 'bsrrSnippet')">Copy</button></div>
+          <pre id="bsrrSnippet"><code>// Atomic SET Pin 5 (Single clock write - No read-modify-write!)
+GPIOA->BSRR = (1U &lt;&lt; 5);
+
+// Atomic RESET / CLEAR Pin 5 (Upper 16 bits of BSRR)
+GPIOA->BSRR = (1U &lt;&lt; (5 + 16));</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       MODULE 05: GPIO PIN ARCHITECTURE & TRANSISTOR SIMULATOR
+       ============================================================= -->
+  <section class="section-block" id="gpio">
+    <div class="section-tag">// MODULE 05</div>
+    <h2>GPIO Pin Architecture: Push-Pull, Open-Drain &amp; Schmitt Trigger</h2>
+    <p class="section-lead">
+      A single microcontroller pin contains complex silicon circuitry: complementary P-MOS and N-MOS output transistors, internal pull-up/pull-down resistors, protection clamping diodes, and an input Schmitt trigger with hysteresis.
+    </p>
+
+    <div class="glass-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        <div>
+          <h3>Interactive Transistor-Level Pin Circuit Simulator</h3>
+          <p style="color:var(--text-muted);font-size:0.88rem">Toggle output mode, pull-up/down resistors, and data state to see current flow on silicon:</p>
+        </div>
+        <div class="gpio-control-bar">
+          <button class="gpio-toggle-btn active" id="btnPushPull" onclick="setGpioMode('pushpull')">Push-Pull Mode</button>
+          <button class="gpio-toggle-btn" id="btnOpenDrain" onclick="setGpioMode('opendrain')">Open-Drain Mode</button>
+          <button class="gpio-toggle-btn" id="btnPullUp" onclick="toggleGpioPullUp()">Pull-Up: OFF</button>
+          <button class="gpio-toggle-btn" id="btnPinOut" onclick="toggleGpioDataOut()">Output Data: LOW (0)</button>
+        </div>
+      </div>
+
+      <div class="gpio-stage">
+        <svg id="gpioSvg" viewBox="0 0 900 260">
+          <!-- Transistor Circuit SVG drawn by JS -->
+        </svg>
+      </div>
+
+      <div class="grid-3" style="margin-top:16px">
+        <div class="card" style="background:#070C18;border:1px solid var(--border);padding:18px;border-radius:12px">
+          <h4>Push-Pull Configuration</h4>
+          <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.6">
+            Uses both P-MOS (drives actively to VDD) and N-MOS (drives actively to GND). Provides fast rise and fall times. Standard for LEDs, SPI buses, and UART TX.
+          </p>
+        </div>
+
+        <div class="card" style="background:#070C18;border:1px solid var(--border);padding:18px;border-radius:12px">
+          <h4>Open-Drain Configuration</h4>
+          <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.6">
+            P-MOS transistor is permanently disabled. The pin can only pull LOW to GND; an external pull-up resistor is required to pull HIGH. Mandatory for I²C multi-device buses!
+          </p>
+        </div>
+
+        <div class="card" style="background:#070C18;border:1px solid var(--border);padding:18px;border-radius:12px">
+          <h4>Input Schmitt Trigger</h4>
+          <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.6">
+            Contains voltage hysteresis ($V_{T+} \approx 2.0\text{V}$, $V_{T-} \approx 0.8\text{V}$) to prevent noisy or slow analog edge transitions from generating multiple false digital interrupts.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       MODULE 06: TIMERS & PWM GENERATION
+       ============================================================= -->
+  <section class="section-block" id="timers">
+    <div class="section-tag">// MODULE 06</div>
+    <h2>Hardware Timers, PWM &amp; Real-Time Counters</h2>
+    <p class="section-lead">
+      Timers are autonomous hardware countdown/countup blocks clocked independently from the CPU. They consist of a <strong>Prescaler (PSC)</strong>, <strong>Counter (CNT)</strong>, <strong>Auto-Reload Register (ARR)</strong>, and <strong>Capture/Compare Register (CCR)</strong>.
+    </p>
+
+    <div class="glass-card">
+      <h3>Interactive Timer &amp; PWM Duty Cycle Generator</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:20px">
+        Adjust Prescaler, Auto-Reload (period), and Capture/Compare sliders to watch the real-time PWM square wave and duty cycle adjust:
+      </p>
+
+      <div class="timer-slider-group">
+        <div class="slider-card">
+          <label><span>Clock Prescaler (PSC)</span><span id="lblPsc">PSC: 15</span></label>
+          <input type="range" id="sliderPsc" class="custom-range" min="0" max="100" value="15" oninput="updateTimerPwm()">
+          <span style="font-size:0.75rem;color:var(--text-dim)">Divides master clock by (PSC + 1)</span>
+        </div>
+
+        <div class="slider-card">
+          <label><span>Auto-Reload Register (ARR)</span><span id="lblArr">ARR: 999</span></label>
+          <input type="range" id="sliderArr" class="custom-range" min="100" max="2000" step="50" value="999" oninput="updateTimerPwm()">
+          <span style="font-size:0.75rem;color:var(--text-dim)">Defines PWM period / frequency</span>
+        </div>
+
+        <div class="slider-card">
+          <label><span>Capture/Compare (CCR)</span><span id="lblCcr">CCR: 500 (50.0%)</span></label>
+          <input type="range" id="sliderCcr" class="custom-range" min="0" max="1000" step="10" value="500" oninput="updateTimerPwm()">
+          <span style="font-size:0.75rem;color:var(--text-dim)">Sets PWM High time (Duty Cycle)</span>
+        </div>
+      </div>
+
+      <canvas id="pwmCanvas" width="1100" height="180"></canvas>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px;font-family:var(--font-mono);font-size:0.86rem">
+        <span style="color:var(--cyan)" id="pwmFreqOut">Calculated PWM Frequency: 1.00 kHz</span>
+        <span style="color:var(--amber)" id="pwmDutyOut">Duty Cycle: 50.0%</span>
+        <span style="color:var(--mint)" id="pwmResOut">Resolution: 1000 steps</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       MODULE 07: ANALOG-TO-DIGITAL CONVERTERS (ADC)
+       ============================================================= -->
+  <section class="section-block" id="adc">
+    <div class="section-tag">// MODULE 07</div>
+    <h2>Analog-to-Digital Converter: Successive Approximation (SAR)</h2>
+    <p class="section-lead">
+      Most microcontrollers feature 12-bit SAR ADCs. A SAR ADC converts an analog voltage into digital bits using a <strong>binary search algorithm</strong> via an internal DAC and analog voltage comparator.
+    </p>
+
+    <div class="glass-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div>
+          <h3>Step-by-Step Interactive SAR Conversion Engine</h3>
+          <p style="color:var(--text-muted);font-size:0.88rem">Set an analog voltage (0V to 3.3V) and step through the binary search conversion:</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <label style="font-family:var(--font-mono);font-size:0.82rem;color:var(--cyan)">Input Voltage (Vin):</label>
+          <input type="number" id="adcVoltInput" value="2.06" min="0" max="3.3" step="0.05" style="width:75px;background:#060B14;border:1.5px solid var(--border);border-radius:8px;color:#FFF;font-family:var(--font-mono);padding:6px 10px;font-weight:700" onchange="resetAdcSim()">
+          <button class="btn-glow" style="padding:7px 16px;font-size:0.82rem" onclick="stepAdcSim()">▶ Step SAR Bit</button>
+          <button class="btn-glass" style="padding:7px 14px;font-size:0.82rem" onclick="resetAdcSim()">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="adc-stage">
+        <svg id="adcSvg" viewBox="0 0 900 230">
+          <!-- Rendered by JS -->
+        </svg>
+      </div>
+
+      <div class="callout" id="adcStatusCallout">
+        <strong>SAR ADC Conversion Formula:</strong><br>
+        $$\text{ADC\_Value} = \text{round}\left(\frac{V_{in}}{V_{ref}} \times (2^N - 1)\right)$$
+        For 8-bit resolution ($2^8 - 1 = 255$) with $V_{in} = 2.06\text{ V}$ and $V_{ref} = 3.3\text{ V}$: Expected Digital Code = <strong>159 (0x9F = 0b10011111)</strong>.
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       MODULE 08: INTERRUPTS, NVIC & TAIL-CHAINING
+       ============================================================= -->
+  <section class="section-block" id="interrupts">
+    <div class="section-tag">// MODULE 08</div>
+    <h2>Nested Vectored Interrupt Controller (NVIC) &amp; Tail-Chaining</h2>
+    <p class="section-lead">
+      ARM Cortex-M NVIC achieves ultra-low interrupt latency through hardware acceleration. When an interrupt fires, the core automatically pushes 8 CPU registers (R0-R3, R12, LR, PC, xPSR) onto the stack in 12 clock cycles.
+    </p>
+
+    <div class="glass-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        <div>
+          <h3>Interrupt Tail-Chaining Latency Simulator</h3>
+          <p style="color:var(--text-muted);font-size:0.88rem">Observe how tail-chaining skips 24 clock cycles of unstacking and re-stacking registers between consecutive interrupts:</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-glow" style="padding:8px 16px;font-size:0.82rem" onclick="simulateTailChaining()">⚡ Trigger Consecutive IRQs</button>
+        </div>
+      </div>
+
+      <div class="nvic-timeline-wrap">
+        <canvas id="nvicCanvas" width="1100" height="180"></canvas>
+      </div>
+
+      <div class="grid-3" style="margin-top:16px">
+        <div class="card" style="background:#070C18;border:1px solid var(--border);padding:18px;border-radius:12px">
+          <span class="badge badge-cyan">12 Clock Cycles</span>
+          <h4 style="margin-top:8px">Hardware Auto-Stacking</h4>
+          <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.6">
+            Hardware automatically pushes R0-R3, R12, LR, PC, and xPSR to stack without software code. The vector table pointer is fetched simultaneously over the I-Code bus!
+          </p>
+        </div>
+
+        <div class="card" style="background:#070C18;border:1px solid var(--border);padding:18px;border-radius:12px">
+          <span class="badge badge-mint">Only 6 Clock Cycles</span>
+          <h4 style="margin-top:8px">Tail-Chaining Optimization</h4>
+          <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.6">
+            If an interrupt is pending upon exiting an ISR, the CPU skips pop/pushing context registers, switching to the new ISR in only 6 clock cycles instead of 24 cycles!
+          </p>
+        </div>
+
+        <div class="card" style="background:#070C18;border:1px solid var(--border);padding:18px;border-radius:12px">
+          <span class="badge badge-amber">Preemption Logic</span>
+          <h4 style="margin-top:8px">Late-Arrival Servicing</h4>
+          <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.6">
+            If a higher-priority interrupt arrives while context stacking is underway for a lower-priority interrupt, the core automatically branches to the higher-priority handler first!
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       MODULE 09: COMPREHENSIVE 15-QUESTION TECHNICAL EXAMINATION
+       ============================================================= -->
+  <section class="section-block" id="quiz">
+    <div class="section-tag">// MODULE 09</div>
+    <h2>Comprehensive Microcontroller Architecture Examination</h2>
+    <p class="section-lead">
+      15 deep technical questions covering ARM Cortex-M silicon, CPU registers, memory maps, MMIO volatile access, GPIO transistors, hardware timers/PWM, SAR ADCs, and NVIC interrupts:
+    </p>
+
+    <div class="glass-card">
+      <div class="quiz-header">
+        <div>
+          <span class="hero-eyebrow" style="margin-bottom:0" id="quizCategoryBadge">All Topics</span>
+          <span style="color:var(--text-muted);font-size:0.88rem;margin-left:12px" id="quizCounter">Question 1 of 15</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="bus-btn active" onclick="filterQuiz('all')">All (15)</button>
+          <button class="bus-btn" onclick="filterQuiz('core')">Core &amp; Memory</button>
+          <button class="bus-btn" onclick="filterQuiz('gpio')">GPIO &amp; Timers</button>
+          <button class="bus-btn" onclick="filterQuiz('adc_irq')">ADC &amp; Interrupts</button>
+        </div>
+      </div>
+
+      <div id="quizCard">
+        <h3 id="qText" style="font-size:1.25rem;line-height:1.45;margin-bottom:20px">Loading question...</h3>
+        <div id="qOptions"></div>
+        <div class="feedback-alert" id="qFeedback"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px">
+          <span style="font-family:var(--font-mono);font-size:0.92rem;color:var(--text-muted)" id="scoreLive">Score: 0 / 0</span>
+          <div style="display:flex;gap:10px">
+            <button class="btn-glass" onclick="restartQuiz()">Restart Quiz</button>
+            <button class="btn-glow" id="nextQBtn" onclick="nextQuestion()" disabled>Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizResultView" style="display:none;text-align:center;padding:30px 10px">
+        <svg style="width:130px;height:130px;transform:rotate(-90deg)" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"></circle>
+          <circle id="scoreCircleFg" cx="70" cy="70" r="60" fill="none" stroke="var(--cyan)" stroke-width="10" stroke-dasharray="377" stroke-dashoffset="377" stroke-linecap="round" style="transition:stroke-dashoffset 1s ease"></circle>
+        </svg>
+        <h3 style="margin-top:18px;font-size:1.6rem" id="resultTitle">Exam Completed!</h3>
+        <p style="color:var(--text-muted);max-width:520px;margin:8px auto 24px" id="resultSubtitle">Detailed score review:</p>
+        <button class="btn-glow" onclick="restartQuiz()">Retake Examination</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer style="margin-top:80px;padding:30px 24px;border-top:1px solid var(--border);text-align:center;color:var(--text-dim);font-size:0.86rem">
+  <span>Microcontroller Architecture Masterclass · Silicon Hardware to Real-Time Embedded C</span>
+</footer>
+
+<script>
+/* =============================================================
+   MODULE 01: BUS MATRIX INTERCONNECT ANIMATOR
+   ============================================================= */
+const busCanvas = document.getElementById('busCanvas');
+const busCtx = busCanvas.getContext('2d');
+let currentBusRoute = 'cpu_flash';
+let busAnimProgress = 0;
+
+const busNodes = {
+  cpu:     { x: 120, y: 60,  w: 120, h: 50, label: 'CPU CORE', sub: 'I-Code / D-Code', col: '#6366F1' },
+  dma:     { x: 120, y: 190, w: 120, h: 50, label: 'DMA CONTROLLER', sub: 'Master 2', col: '#06B6D4' },
+  matrix:  { x: 500, y: 125, w: 160, h: 180, label: 'MULTI-LAYER', sub: 'AHB BUS MATRIX', col: '#8B5CF6' },
+  flash:   { x: 880, y: 50,  w: 130, h: 42, label: 'FLASH (ROM)', sub: 'Code / rodata', col: '#F59E0B' },
+  sram:    { x: 880, y: 110, w: 130, h: 42, label: 'SRAM (RAM)', sub: 'Data / Stack', col: '#10B981' },
+  apb:     { x: 880, y: 175, w: 130, h: 42, label: 'APB BRIDGE', sub: 'Timers / GPIO', col: '#38BDF8' },
+  periph:  { x: 880, y: 230, w: 130, h: 42, label: 'ADC / UART', sub: 'Analog / Comm', col: '#F43F5E' }
+};
+
+function highlightBusRoute(route) {
+  currentBusRoute = route;
+  busAnimProgress = 0;
+  document.querySelectorAll('.bus-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  const exp = document.getElementById('busRouteExplanation');
+  if (route === 'cpu_flash') {
+    exp.innerHTML = `<strong>Active Route: CPU Core ➔ Flash Memory via I-Code Bus</strong><br>The CPU fetches 32-bit Thumb-2 instructions over a dedicated 32-bit I-Code AHB master port directly into the instruction prefetch buffer without interfering with data loads.`;
+  } else if (route === 'cpu_sram') {
+    exp.innerHTML = `<strong>Active Route: CPU Core ➔ SRAM via D-Code / System Bus</strong><br>CPU loads and stores application variables, heap allocations, and active stack frames into SRAM over the 32-bit D-Code bus.`;
+  } else if (route === 'dma_adc') {
+    exp.innerHTML = `<strong>Active Route: DMA Engine ➔ Peripheral to SRAM Stream</strong><br>The Direct Memory Access (DMA) controller reads completed conversion samples from the ADC data register and writes them directly to an SRAM circular buffer without consuming a single CPU clock cycle!`;
+  } else if (route === 'cpu_apb') {
+    exp.innerHTML = `<strong>Active Route: CPU Core ➔ APB Peripheral Bridge (GPIO &amp; Timers)</strong><br>High-speed AHB transactions are stepped down by the AHB-to-APB prescaler bridge to access low-power memory-mapped registers for GPIO, General Purpose Timers, and communication blocks.`;
+  }
+}
+
+function drawBusMatrix() {
+  const w = busCanvas.width, h = busCanvas.height;
+  busCtx.clearRect(0, 0, w, h);
+
+  // Draw Interconnecting Wires
+  drawBusWire(busNodes.cpu, busNodes.matrix, '#6366F1');
+  drawBusWire(busNodes.dma, busNodes.matrix, '#06B6D4');
+  drawBusWire(busNodes.matrix, busNodes.flash, '#F59E0B');
+  drawBusWire(busNodes.matrix, busNodes.sram, '#10B981');
+  drawBusWire(busNodes.matrix, busNodes.apb, '#38BDF8');
+  drawBusWire(busNodes.matrix, busNodes.periph, '#F43F5E');
+
+  // Draw Boxes
+  for (let key in busNodes) {
+    const node = busNodes[key];
+    busCtx.fillStyle = '#080D1A';
+    busCtx.strokeStyle = node.col;
+    busCtx.lineWidth = 2;
+    busCtx.shadowColor = node.col;
+    busCtx.shadowBlur = 8;
+    busCtx.beginPath();
+    busCtx.roundRect(node.x - node.w/2, node.y - node.h/2, node.w, node.h, 10);
+    busCtx.fill();
+    busCtx.stroke();
+    busCtx.shadowBlur = 0;
+
+    busCtx.fillStyle = '#FFF';
+    busCtx.font = 'bold 11px sans-serif';
+    busCtx.textAlign = 'center';
+    busCtx.fillText(node.label, node.x, node.y - 3);
+
+    busCtx.fillStyle = node.col;
+    busCtx.font = '9px monospace';
+    busCtx.fillText(node.sub, node.x, node.y + 12);
+  }
+
+  // Animate Active Route Packets
+  busAnimProgress += 0.02;
+  if (busAnimProgress > 1.0) busAnimProgress = 0;
+
+  if (currentBusRoute === 'cpu_flash') {
+    drawBusPacket(busNodes.cpu, busNodes.matrix, busNodes.flash, '#F59E0B', 'INSTR');
+  } else if (currentBusRoute === 'cpu_sram') {
+    drawBusPacket(busNodes.cpu, busNodes.matrix, busNodes.sram, '#10B981', 'DATA_RW');
+  } else if (currentBusRoute === 'dma_adc') {
+    drawBusPacket(busNodes.dma, busNodes.matrix, busNodes.sram, '#06B6D4', 'DMA_STREAM');
+  } else if (currentBusRoute === 'cpu_apb') {
+    drawBusPacket(busNodes.cpu, busNodes.matrix, busNodes.apb, '#38BDF8', 'MMIO_SET');
+  }
+
+  requestAnimationFrame(drawBusMatrix);
+}
+
+function drawBusWire(n1, n2, col) {
+  busCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  busCtx.lineWidth = 3;
+  busCtx.beginPath();
+  busCtx.moveTo(n1.x, n1.y);
+  busCtx.lineTo(n2.x, n2.y);
+  busCtx.stroke();
+}
+
+function drawBusPacket(startNode, midNode, endNode, col, tag) {
+  let curX, curY;
+  if (busAnimProgress < 0.5) {
+    const t = busAnimProgress / 0.5;
+    curX = startNode.x + (midNode.x - startNode.x) * t;
+    curY = startNode.y + (midNode.y - startNode.y) * t;
+  } else {
+    const t = (busAnimProgress - 0.5) / 0.5;
+    curX = midNode.x + (endNode.x - midNode.x) * t;
+    curY = midNode.y + (endNode.y - midNode.y) * t;
+  }
+
+  busCtx.shadowColor = col;
+  busCtx.shadowBlur = 14;
+  busCtx.fillStyle = col;
+  busCtx.beginPath();
+  busCtx.arc(curX, curY, 7, 0, Math.PI * 2);
+  busCtx.fill();
+  busCtx.shadowBlur = 0;
+
+  busCtx.fillStyle = '#FFF';
+  busCtx.font = 'bold 9px monospace';
+  busCtx.textAlign = 'center';
+  busCtx.fillText(tag, curX, curY - 10);
+}
+requestAnimationFrame(drawBusMatrix);
+
+/* =============================================================
+   MODULE 02: REGISTER BANK INSPECTOR & PIPELINE STEPPER
+   ============================================================= */
+const cpuRegisters = [
+  { name: 'R0', val: '0x20000104', desc: 'Arg 0 / Return value (Caller saved)', badge: 'Argument / Return' },
+  { name: 'R1', val: '0x00000018', desc: 'Arg 1 / Scratch register (Caller saved)', badge: 'Function Argument' },
+  { name: 'R2', val: '0x48000014', desc: 'Arg 2 / Scratch register (Caller saved)', badge: 'Function Argument' },
+  { name: 'R3', val: '0x00000001', desc: 'Arg 3 / Scratch register (Caller saved)', badge: 'Function Argument' },
+  { name: 'R4', val: '0x08001F20', desc: 'Variable register (Callee saved)', badge: 'General Purpose' },
+  { name: 'R5', val: '0x000003E8', desc: 'Variable register (Callee saved)', badge: 'General Purpose' },
+  { name: 'R6', val: '0x00000000', desc: 'Variable register (Callee saved)', badge: 'General Purpose' },
+  { name: 'R7', val: '0x20000040', desc: 'Frame pointer (Thumb) / Callee saved', badge: 'Frame Pointer' },
+  { name: 'R8', val: '0x00000000', desc: 'High variable register (Callee saved)', badge: 'General Purpose' },
+  { name: 'R9', val: '0x00000000', desc: 'High variable register (Callee saved)', badge: 'General Purpose' },
+  { name: 'R10', val: '0x00000000', desc: 'High variable register (Callee saved)', badge: 'General Purpose' },
+  { name: 'R11', val: '0x00000000', desc: 'Frame pointer (ARM state)', badge: 'General Purpose' },
+  { name: 'R12 (IP)', val: '0x00000000', desc: 'Intra-Procedure call scratch register', badge: 'Scratch' },
+  { name: 'R13 (SP)', val: '0x20005000', desc: 'Stack Pointer (Banked: MSP vs PSP)', badge: 'Hardware Stack' },
+  { name: 'R14 (LR)', val: '0x0800028D', desc: 'Link Register (Stores return address)', badge: 'Subroutine Return' },
+  { name: 'R15 (PC)', val: '0x08000140', desc: 'Program Counter (Next instruction address)', badge: 'Execution Address' }
+];
+
+function initCpuRegisters() {
+  const grid = document.getElementById('cpuRegGrid');
+  grid.innerHTML = '';
+  cpuRegisters.forEach((r, idx) => {
+    const card = document.createElement('div');
+    card.className = `reg-card ${idx === 13 ? 'active' : ''}`;
+    card.onclick = () => selectCpuReg(idx, card);
+    card.innerHTML = `
+      <div class="reg-name">${r.name}</div>
+      <div class="reg-val">${r.val}</div>
+      <div class="reg-desc">${r.badge}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function selectCpuReg(idx, el) {
+  document.querySelectorAll('.reg-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const r = cpuRegisters[idx];
+  document.getElementById('detailRegName').textContent = `${r.name} · Current Value: ${r.val}`;
+  document.getElementById('detailRegDesc').textContent = r.desc;
+  document.getElementById('detailRegBadge').textContent = r.badge;
+}
+initCpuRegisters();
+
+// Pipeline Stepper
+const pipeInstructions = [
+  { f: 'LDR R0, [R1, #4]', d: 'ADD R2, R2, #1', e: 'STR R3, [R4, #0]' },
+  { f: 'MOV R5, #100', d: 'LDR R0, [R1, #4]', e: 'ADD R2, R2, #1' },
+  { f: 'BL delay_ms', d: 'MOV R5, #100', e: 'LDR R0, [R1, #4]' },
+  { f: 'CMP R0, #0', d: 'BL delay_ms', e: 'MOV R5, #100' },
+  { f: 'BEQ error_handler', d: 'CMP R0, #0', e: 'BL delay_ms' }
+];
+let pipeStep = 0;
+
+function stepCpuPipeline() {
+  pipeStep = (pipeStep + 1) % pipeInstructions.length;
+  const ins = pipeInstructions[pipeStep];
+  document.getElementById('pipeFetchText').textContent = ins.f;
+  document.getElementById('pipeDecodeText').textContent = ins.d;
+  document.getElementById('pipeExecText').textContent = ins.e;
+}
+
+/* =============================================================
+   MODULE 03: 4GB MEMORY MAP EXPLORER
+   ============================================================= */
+const memSlices = {
+  system: {
+    badge: '0xE0000000 – 0xE00FFFFF (Private Peripheral Bus)',
+    title: 'System Control Space (SCS)',
+    body: 'Contains internal core peripherals defined directly by ARM: the <strong>NVIC (Nested Vectored Interrupt Controller)</strong>, <strong>SysTick 24-bit system timer</strong>, <strong>MPU (Memory Protection Unit)</strong>, and <strong>SCB (System Control Block)</strong>. Access to this region is always privileged.',
+    addrs: 'NVIC_ISER0 (Interrupt Set Enable): <code>0xE000E100</code><br>SysTick_CTRL (Timer Control): <code>0xE000E010</code>'
+  },
+  periph: {
+    badge: '0x40000000 – 0x5FFFFFFF (512 MB Peripheral Region)',
+    title: 'Peripheral Memory-Mapped I/O Space (APB & AHB)',
+    body: 'Silicon vendor peripheral registers. Divided between <strong>APB1</strong> (Low-speed timers, I2C, SPI, UART), <strong>APB2</strong> (High-speed timers, ADC), and <strong>AHB</strong> (Fast GPIO ports, DMA controllers, USB OTG). Reading and writing here physically drives hardware.',
+    addrs: 'GPIOA_MODER: <code>0x48000000</code><br>TIM2_CR1: <code>0x40000000</code><br>USART1_DR: <code>0x40011004</code>'
+  },
+  sram: {
+    badge: '0x20000000 – 0x3FFFFFFF (512 MB SRAM Region)',
+    title: 'On-Chip SRAM (Static Random Access Memory)',
+    body: 'Holds dynamic program data: <strong>.data</strong> (initialized variables), <strong>.bss</strong> (zero-initialized globals), <strong>Heap</strong> (dynamic allocations via malloc), and <strong>Stack</strong> (local variables and interrupt call frames). High-speed zero-wait-state memory.',
+    addrs: 'SRAM Base: <code>0x20000000</code><br>Initial Stack Pointer (Top of RAM): <code>0x20005000</code>'
+  },
+  flash: {
+    badge: '0x00000000 – 0x1FFFFFFF (512 MB Code Region)',
+    title: 'Code / Flash Memory (Non-Volatile ROM)',
+    body: 'Contains the firmware binary. At address <code>0x00000000</code> sits the <strong>Initial Main Stack Pointer (MSP)</strong> value, followed immediately by <code>0x00000004</code> containing the address of the <strong>Reset_Handler</strong> (entry point). Also stores <strong>.text</strong> (executable code) and <strong>.rodata</strong>.',
+    addrs: 'Vector Table Base: <code>0x08000000</code> (Aliased to 0x00000000)<br>Reset_Handler Vector: <code>0x08000004</code>'
+  }
+};
+
+function showMemDetail(key) {
+  document.querySelectorAll('.mem-slice').forEach(s => s.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const d = memSlices[key];
+  document.getElementById('memDetailBadge').textContent = d.badge;
+  document.getElementById('memDetailTitle').textContent = d.title;
+  document.getElementById('memDetailBody').innerHTML = d.body;
+  document.getElementById('memDetailKeyAddr').innerHTML = d.addrs;
+}
+
+/* =============================================================
+   MODULE 05: GPIO TRANSISTOR SCHEMATIC SIMULATOR
+   ============================================================= */
+let gpioMode = 'pushpull'; // 'pushpull' or 'opendrain'
+let gpioPullUp = false;
+let gpioDataOut = 0; // 0 (LOW) or 1 (HIGH)
+
+function setGpioMode(mode) {
+  gpioMode = mode;
+  document.getElementById('btnPushPull').classList.toggle('active', mode === 'pushpull');
+  document.getElementById('btnOpenDrain').classList.toggle('active', mode === 'opendrain');
+  drawGpioCircuit();
+}
+
+function toggleGpioPullUp() {
+  gpioPullUp = !gpioPullUp;
+  const btn = document.getElementById('btnPullUp');
+  btn.textContent = `Pull-Up: ${gpioPullUp ? 'ON (40kΩ)' : 'OFF'}`;
+  btn.classList.toggle('active', gpioPullUp);
+  drawGpioCircuit();
+}
+
+function toggleGpioDataOut() {
+  gpioDataOut = 1 - gpioDataOut;
+  const btn = document.getElementById('btnPinOut');
+  btn.textContent = `Output Data: ${gpioDataOut ? 'HIGH (1)' : 'LOW (0)'}`;
+  btn.classList.toggle('active', gpioDataOut === 1);
+  drawGpioCircuit();
+}
+
+function drawGpioCircuit() {
+  const svg = document.getElementById('gpioSvg');
+  // Determine transistor states
+  // In push-pull: If Data=1 -> PMOS ON (conducts VDD), NMOS OFF.
+  //               If Data=0 -> PMOS OFF, NMOS ON (conducts GND).
+  // In open-drain: PMOS always OFF.
+  //               If Data=1 -> NMOS OFF (Floating unless pull-up present).
+  //               If Data=0 -> NMOS ON (conducts GND).
+  const pmosOn = (gpioMode === 'pushpull' && gpioDataOut === 1);
+  const nmosOn = (gpioDataOut === 0);
+
+  let pinVoltage = '0V (LOW)';
+  let pinColor = '#F43F5E';
+  if (pmosOn) { pinVoltage = '3.3V (VDD HIGH)'; pinColor = '#10B981'; }
+  else if (nmosOn) { pinVoltage = '0V (GND LOW)'; pinColor = '#F43F5E'; }
+  else if (gpioPullUp) { pinVoltage = '3.3V (Weak Pull-Up)'; pinColor = '#10B981'; }
+  else { pinVoltage = 'High-Z (Floating)'; pinColor = '#94A3B8'; }
+
+  const pmosCol = pmosOn ? '#10B981' : '#475569';
+  const nmosCol = nmosOn ? '#10B981' : '#475569';
+  const puCol   = gpioPullUp ? '#F59E0B' : '#334155';
+
+  svg.innerHTML = `
+    <!-- VDD Rail -->
+    <line x1="80" y1="30" x2="360" y2="30" stroke="#EF4444" stroke-width="3"/>
+    <text x="75" y="25" fill="#EF4444" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="bold">VDD (+3.3V)</text>
+
+    <!-- GND Rail -->
+    <line x1="80" y1="230" x2="360" y2="230" stroke="#3B82F6" stroke-width="3"/>
+    <text x="75" y="245" fill="#3B82F6" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="bold">GND (0V)</text>
+
+    <!-- P-MOS Transistor (Top) -->
+    <line x1="220" y1="30" x2="220" y2="60" stroke="${pmosCol}" stroke-width="2.5"/>
+    <rect x="200" y="60" width="40" height="25" rx="4" fill="#0B132B" stroke="${pmosCol}" stroke-width="2"/>
+    <text x="220" y="77" fill="${pmosCol}" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="bold" text-anchor="middle">P-MOS</text>
+    <line x1="220" y1="85" x2="220" y2="130" stroke="${pmosCol}" stroke-width="2.5"/>
+
+    <!-- N-MOS Transistor (Bottom) -->
+    <line x1="220" y1="130" x2="220" y2="175" stroke="${nmosCol}" stroke-width="2.5"/>
+    <rect x="200" y="175" width="40" height="25" rx="4" fill="#0B132B" stroke="${nmosCol}" stroke-width="2"/>
+    <text x="220" y="192" fill="${nmosCol}" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="bold" text-anchor="middle">N-MOS</text>
+    <line x1="220" y1="200" x2="220" y2="230" stroke="${nmosCol}" stroke-width="2.5"/>
+
+    <!-- Pull-Up Resistor Branch -->
+    <line x1="330" y1="30" x2="330" y2="70" stroke="${puCol}" stroke-width="2"/>
+    <rect x="320" y="70" width="20" height="35" rx="3" fill="#0B132B" stroke="${puCol}" stroke-width="1.5"/>
+    <text x="350" y="92" fill="${puCol}" font-family="'JetBrains Mono', monospace" font-size="9">R_PU (40kΩ)</text>
+    <line x1="330" y1="105" x2="330" y2="130" stroke="${puCol}" stroke-width="2"/>
+    <line x1="220" y1="130" x2="330" y2="130" stroke="${puCol}" stroke-width="2"/>
+
+    <!-- Wire to Pad -->
+    <line x1="220" y1="130" x2="520" y2="130" stroke="${pinColor}" stroke-width="4"/>
+
+    <!-- Physical Pin Pad -->
+    <rect x="520" y="105" width="70" height="50" rx="8" fill="#1E293B" stroke="${pinColor}" stroke-width="3"/>
+    <text x="555" y="132" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="bold" text-anchor="middle">PAD</text>
+    <text x="555" y="146" fill="${pinColor}" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">Pin PA5</text>
+
+    <!-- Status Readout Box on Canvas -->
+    <rect x="630" y="90" width="240" height="80" rx="10" fill="#0B1528" stroke="${pinColor}" stroke-width="1.5"/>
+    <text x="645" y="115" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10">PIN VOLTAGE STATE:</text>
+    <text x="645" y="138" fill="${pinColor}" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="bold">${pinVoltage}</text>
+    <text x="645" y="156" fill="#A5B4FC" font-family="'JetBrains Mono', monospace" font-size="9">Mode: ${gpioMode.toUpperCase()} | Pull-Up: ${gpioPullUp ? 'ON' : 'OFF'}</text>
+  `;
+}
+drawGpioCircuit();
+
+/* =============================================================
+   MODULE 06: TIMERS & PWM GENERATOR CANVAS
+   ============================================================= */
+const pwmCanvas = document.getElementById('pwmCanvas');
+const pwmCtx = pwmCanvas.getContext('2d');
+let pwmPhase = 0;
+
+function updateTimerPwm() {
+  const psc = parseInt(document.getElementById('sliderPsc').value, 10);
+  const arr = parseInt(document.getElementById('sliderArr').value, 10);
+  const ccr = parseInt(document.getElementById('sliderCcr').value, 10);
+
+  // Clamp CCR <= ARR
+  const maxCcr = arr;
+  document.getElementById('sliderCcr').max = maxCcr;
+  const clampedCcr = Math.min(ccr, maxCcr);
+
+  document.getElementById('lblPsc').textContent = `PSC: ${psc}`;
+  document.getElementById('lblArr').textContent = `ARR: ${arr}`;
+  const dutyPct = ((clampedCcr / arr) * 100).toFixed(1);
+  document.getElementById('lblCcr').textContent = `CCR: ${clampedCcr} (${dutyPct}%)`;
+
+  // Assume 16 MHz Timer Master Clock
+  const timerClk = 16000000 / (psc + 1);
+  const pwmFreq = timerClk / (arr + 1);
+  document.getElementById('pwmFreqOut').textContent = `PWM Frequency: ${(pwmFreq / 1000).toFixed(2)} kHz (Timer Clk: ${(timerClk / 1000000).toFixed(2)} MHz)`;
+  document.getElementById('pwmDutyOut').textContent = `Duty Cycle: ${dutyPct}%`;
+  document.getElementById('pwmResOut').textContent = `Resolution: ${arr} steps`;
+}
+
+function drawPwmWave() {
+  const w = pwmCanvas.width, h = pwmCanvas.height;
+  pwmCtx.clearRect(0, 0, w, h);
+
+  const arr = parseInt(document.getElementById('sliderArr').value, 10);
+  const ccr = Math.min(parseInt(document.getElementById('sliderCcr').value, 10), arr);
+  const dutyFrac = ccr / arr;
+
+  // Background Grid
+  pwmCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+  pwmCtx.lineWidth = 1;
+  for (let x = 0; x < w; x += 40) {
+    pwmCtx.beginPath(); pwmCtx.moveTo(x, 0); pwmCtx.lineTo(x, h); pwmCtx.stroke();
+  }
+
+  // Draw Sawtooth Counter (CNT) Wave in background
+  pwmCtx.strokeStyle = 'rgba(99, 102, 241, 0.35)';
+  pwmCtx.lineWidth = 1.5;
+  pwmCtx.setLineDash([3, 3]);
+  pwmCtx.beginPath();
+  const periodPx = 160;
+  for (let x = 0; x < w + periodPx; x += periodPx) {
+    const startX = x - (pwmPhase % periodPx);
+    pwmCtx.moveTo(startX, 140);
+    pwmCtx.lineTo(startX + periodPx, 40);
+    pwmCtx.lineTo(startX + periodPx, 140);
+  }
+  pwmCtx.stroke();
+  pwmCtx.setLineDash([]);
+
+  // Draw CCR Threshold Line
+  const ccrY = 140 - dutyFrac * 100;
+  pwmCtx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+  pwmCtx.lineWidth = 1.5;
+  pwmCtx.beginPath();
+  pwmCtx.moveTo(0, ccrY); pwmCtx.lineTo(w, ccrY);
+  pwmCtx.stroke();
+
+  pwmCtx.fillStyle = '#F59E0B';
+  pwmCtx.font = '10px monospace';
+  pwmCtx.fillText(`CCR Match Threshold: ${ccr}`, 15, ccrY - 5);
+
+  // Draw Output PWM Square Wave
+  pwmCtx.strokeStyle = '#10B981';
+  pwmCtx.lineWidth = 3;
+  pwmCtx.shadowColor = '#10B981';
+  pwmCtx.shadowBlur = 10;
+  pwmCtx.beginPath();
+
+  const hiY = 40, loY = 140;
+  for (let x = 0; x < w + periodPx; x += periodPx) {
+    const startX = x - (pwmPhase % periodPx);
+    const splitX = startX + periodPx * dutyFrac;
+
+    pwmCtx.moveTo(startX, hiY);
+    pwmCtx.lineTo(splitX, hiY);
+    pwmCtx.lineTo(splitX, loY);
+    pwmCtx.lineTo(startX + periodPx, loY);
+    pwmCtx.lineTo(startX + periodPx, hiY);
+  }
+  pwmCtx.stroke();
+  pwmCtx.shadowBlur = 0;
+
+  pwmPhase = (pwmPhase + 2) % periodPx;
+  requestAnimationFrame(drawPwmWave);
+}
+updateTimerPwm();
+requestAnimationFrame(drawPwmWave);
+
+/* =============================================================
+   MODULE 07: SUCCESSIVE APPROXIMATION ADC SIMULATOR
+   ============================================================= */
+let sarBitStep = 7; // 8-bit SAR ADC (bits 7 down to 0)
+let currentSarCode = 0;
+
+function resetAdcSim() {
+  sarBitStep = 7;
+  currentSarCode = 0;
+  drawAdcStage();
+}
+
+function stepAdcSim() {
+  if (sarBitStep < 0) {
+    resetAdcSim();
+    return;
+  }
+
+  const vIn = parseFloat(document.getElementById('adcVoltInput').value);
+  const vRef = 3.3;
+
+  // Set trial bit to 1
+  const trialCode = currentSarCode | (1 << sarBitStep);
+  const trialVolt = (trialCode / 255) * vRef;
+
+  // Comparator evaluates: Is Vin >= Trial Voltage?
+  let bitResult = 0;
+  if (vIn >= trialVolt) {
+    currentSarCode = trialCode; // Keep bit 1
+    bitResult = 1;
+  } else {
+    // Revert bit to 0
+    bitResult = 0;
+  }
+
+  document.getElementById('adcStatusCallout').innerHTML = `
+    <strong>Step Testing Bit ${sarBitStep} (Weight = ${1 << sarBitStep}):</strong><br>
+    Trial Code = <code>0x${trialCode.toString(16).toUpperCase()}</code> (DAC Output = ${trialVolt.toFixed(3)} V).<br>
+    Comparator Check: $V_{in}$ (${vIn.toFixed(2)} V) ${vIn >= trialVolt ? '≥' : '<'} $V_{DAC}$ (${trialVolt.toFixed(3)} V) ➔ <strong>Keep Bit ${sarBitStep} = ${bitResult}!</strong><br>
+    Current Register State: <code>0b${currentSarCode.toString(2).padStart(8, '0')}</code> (Decimal: ${currentSarCode}).
+  `;
+
+  sarBitStep--;
+  drawAdcStage();
+}
+
+function drawAdcStage() {
+  const svg = document.getElementById('adcSvg');
+  const vIn = parseFloat(document.getElementById('adcVoltInput').value);
+  const dacVolt = (currentSarCode / 255) * 3.3;
+
+  svg.innerHTML = `
+    <!-- Vin Input Wire -->
+    <line x1="30" y1="80" x2="160" y2="80" stroke="#06B6D4" stroke-width="3"/>
+    <text x="30" y="65" fill="#06B6D4" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="bold">Vin = ${vIn.toFixed(2)}V</text>
+
+    <!-- Sample & Hold Switch -->
+    <circle cx="160" cy="80" r="5" fill="#06B6D4"/>
+    <line x1="160" y1="80" x2="210" y2="65" stroke="#FFF" stroke-width="2.5"/>
+    <circle cx="210" cy="80" r="5" fill="#06B6D4"/>
+    <text x="185" y="55" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="9">S&amp;H Switch</text>
+
+    <!-- Wire to Comparator (+) -->
+    <line x1="210" y1="80" x2="340" y2="80" stroke="#06B6D4" stroke-width="3"/>
+    <text x="325" y="75" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="bold">+</text>
+
+    <!-- Analog Comparator Triangle -->
+    <polygon points="340,50 420,95 340,140" fill="#0B132B" stroke="#6366F1" stroke-width="2.5"/>
+    <text x="365" y="100" fill="#A5B4FC" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="bold">COMP</text>
+    <text x="325" y="125" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="bold">-</text>
+
+    <!-- Wire to Comparator (-) from DAC -->
+    <line x1="260" y1="165" x2="340" y2="120" stroke="#F59E0B" stroke-width="2.5"/>
+    <text x="250" y="185" fill="#F59E0B" font-family="'JetBrains Mono', monospace" font-size="10">V_DAC = ${dacVolt.toFixed(3)}V</text>
+
+    <!-- Comparator Output to SAR Logic -->
+    <line x1="420" y1="95" x2="520" y2="95" stroke="#10B981" stroke-width="3"/>
+    <text x="465" y="85" fill="#10B981" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="bold">1 / 0</text>
+
+    <!-- SAR Logic Block -->
+    <rect x="520" y="55" width="160" height="80" rx="10" fill="#0E1A2E" stroke="#10B981" stroke-width="2"/>
+    <text x="600" y="85" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="bold" text-anchor="middle">SAR LOGIC</text>
+    <text x="600" y="105" fill="#A5F3FC" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="bold" text-anchor="middle">0b${currentSarCode.toString(2).padStart(8, '0')}</text>
+    <text x="600" y="122" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="9" text-anchor="middle">Current Step: ${sarBitStep >= 0 ? 'Bit ' + sarBitStep : 'DONE'}</text>
+
+    <!-- DAC Feedback Box -->
+    <rect x="520" y="155" width="160" height="50" rx="8" fill="#0B132B" stroke="#F59E0B" stroke-width="2"/>
+    <text x="600" y="185" fill="#F59E0B" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="bold" text-anchor="middle">INTERNAL DAC</text>
+
+    <!-- Digital Bus Out -->
+    <line x1="680" y1="95" x2="840" y2="95" stroke="#38BDF8" stroke-width="4"/>
+    <text x="750" y="85" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="bold">8-Bit CODE</text>
+    <text x="840" y="120" fill="#FFF" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="bold">0x${currentSarCode.toString(16).toUpperCase()}</text>
+  `;
+}
+resetAdcSim();
+
+/* =============================================================
+   MODULE 08: NVIC & TAIL-CHAINING CANVAS
+   ============================================================= */
+const nvicCanvas = document.getElementById('nvicCanvas');
+const nvicCtx = nvicCanvas.getContext('2d');
+
+function simulateTailChaining() {
+  const w = nvicCanvas.width, h = nvicCanvas.height;
+  nvicCtx.clearRect(0, 0, w, h);
+
+  // Background
+  nvicCtx.fillStyle = '#060A14';
+  nvicCtx.fillRect(0, 0, w, h);
+
+  nvicCtx.font = 'bold 11px monospace';
+  nvicCtx.fillStyle = '#94A3B8';
+  nvicCtx.fillText('Without Tail-Chaining (Classic): Pop 12 cycles + Push 12 cycles = 24 Cycle Overhead!', 20, 25);
+  nvicCtx.fillText('With ARM Cortex-M Tail-Chaining: Only 6 Cycles back-to-back switch!', 20, 105);
+
+  // 1. Classic Timeline (Top)
+  drawNvicSlice(20, 40, 120, '#6366F1', 'ISR 1 Running');
+  drawNvicSlice(140, 40, 70, '#F43F5E', 'Pop (12 cyc)');
+  drawNvicSlice(210, 40, 70, '#F43F5E', 'Push (12 cyc)');
+  drawNvicSlice(280, 40, 140, '#06B6D4', 'ISR 2 Running');
+
+  // 2. Tail-Chained Timeline (Bottom)
+  drawNvicSlice(20, 120, 120, '#6366F1', 'ISR 1 Running');
+  drawNvicSlice(140, 120, 45, '#10B981', 'Tail-Chain (6 cyc)');
+  drawNvicSlice(185, 120, 140, '#06B6D4', 'ISR 2 Running');
+}
+
+function drawNvicSlice(x, y, width, col, text) {
+  nvicCtx.fillStyle = col;
+  nvicCtx.strokeStyle = '#FFF';
+  nvicCtx.lineWidth = 1;
+  nvicCtx.beginPath();
+  nvicCtx.roundRect(x, y, width, 32, 6);
+  nvicCtx.fill();
+  nvicCtx.stroke();
+
+  nvicCtx.fillStyle = '#FFF';
+  nvicCtx.font = 'bold 10px monospace';
+  nvicCtx.textAlign = 'center';
+  nvicCtx.fillText(text, x + width/2, y + 20);
+}
+simulateTailChaining();
+
+/* =============================================================
+   MODULE 09: COMPREHENSIVE 15-QUESTION TECHNICAL QUIZ
+   ============================================================= */
+const fullQuizData = [
+  {
+    category: 'core', badge: 'ARM Cortex-M Architecture',
+    q: 'Why does the ARM Cortex-M architecture feature separate I-Code and D-Code bus interfaces to Flash memory?',
+    options: [
+      'It allows fetching instructions and loading constant data simultaneously without bus contention (Harvard architecture)',
+      'To increase power consumption for battery heating',
+      'Because Flash memory cannot store 32-bit instructions',
+      'To bypass the NVIC interrupt controller'
+    ],
+    ans: 0,
+    explain: 'The Harvard architecture separates the instruction bus (I-Code) from the data bus (D-Code). This allows the CPU core to fetch opcodes while simultaneously reading data/constants without stalling.'
+  },
+  {
+    category: 'core', badge: 'CPU Registers',
+    q: 'In ARM Cortex-M processors, what is the specific purpose of the Link Register (R14 / LR) when an interrupt occurs?',
+    options: [
+      'It holds an EXC_RETURN value (e.g. 0xFFFFFFFD) that guides the hardware in restoring the correct stack pointer (MSP vs PSP) upon exit',
+      'It resets the microcontroller clock frequency',
+      'It stores the ADC conversion result',
+      'It contains the UART baud rate divisor'
+    ],
+    ans: 0,
+    explain: 'Upon entering an interrupt, LR is loaded with an EXC_RETURN code. When the ISR returns via `BX LR`, hardware decodes this magic value to restore stacked registers from either MSP or PSP and return to Thread mode.'
+  },
+  {
+    category: 'core', badge: 'Memory Map',
+    q: 'At what address does the ARM Cortex-M CPU look for the initial Main Stack Pointer (MSP) value immediately after a hardware reset?',
+    options: [
+      '0x00000000 (Top of Vector Table)',
+      '0x00000004 (Reset Handler)',
+      '0x20000000 (SRAM Base)',
+      '0x40000000 (Peripherals)'
+    ],
+    ans: 0,
+    explain: 'At address 0x00000000 sits the initial MSP value (usually top of RAM). Address 0x00000004 contains the Reset_Handler address where instruction execution actually begins.'
+  },
+  {
+    category: 'core', badge: 'Linker Script Sections',
+    q: 'Which memory section holds global variables that are initialized to zero (e.g. `static int buffer[256] = {0};`)?',
+    options: [
+      '.bss section (located in SRAM, zeroed out by startup code)',
+      '.text section (located in Flash)',
+      '.rodata section (read-only constants)',
+      'The call stack'
+    ],
+    ans: 0,
+    explain: 'The .bss (Block Started by Symbol) section resides in SRAM. To save Flash space, the binary does not store 256 zero bytes; the startup code simply executes a loop clearing .bss in RAM to zero.'
+  },
+  {
+    category: 'core', badge: 'Memory-Mapped I/O',
+    q: 'What occurs if an embedded C driver polls a peripheral flag without declaring the register pointer as `volatile`?',
+    options: [
+      'The compiler optimizer may cache the value in a CPU register (R0) and generate an infinite loop that never re-reads memory',
+      'The microcontroller hardware will automatically reboot',
+      'The memory address is automatically converted to EEPROM',
+      'The DMA controller will stop functioning'
+    ],
+    ans: 0,
+    explain: '`volatile` tells the compiler that the value can change outside program flow (via external silicon hardware). Without it, optimization flags (`-O2` / `-O3`) cache the read in a CPU register, creating a dead hang.'
+  },
+  {
+    category: 'gpio', badge: 'GPIO Circuitry',
+    q: 'Why is Open-Drain mode mandatory when configuring GPIO pins for an I²C communication bus?',
+    options: [
+      'It allows multiple devices to share the same bus wire without short-circuit damage (wired-AND logic with pull-up resistors)',
+      'It doubles the maximum transmission speed to 100 MHz',
+      'Because microcontrollers cannot output 0V on push-pull pins',
+      'To prevent the clock prescaler from overflowing'
+    ],
+    ans: 0,
+    explain: 'In Open-Drain, the pin can only pull to GND (0). When inactive, it floats and is pulled to 3.3V by external resistors. If two devices transmit at once, neither shorts VDD directly to GND, enabling multi-device arbitration.'
+  },
+  {
+    category: 'gpio', badge: 'Atomic Bit Manipulation',
+    q: 'What is the advantage of using the BSRR (Bit Set/Reset Register) over modifying the ODR (Output Data Register) directly?',
+    options: [
+      'BSRR provides atomic, single-cycle pin manipulation that eliminates read-modify-write race conditions from interrupts',
+      'BSRR increases the pin driving current from 8 mA to 200 mA',
+      'BSRR connects the pin directly to the ADC',
+      'BSRR inverts the input Schmitt trigger'
+    ],
+    ans: 0,
+    explain: 'Writing to ODR requires `ODR |= (1<<5)`, which compiles into 3 instructions (LDR, ORR, STR). If an interrupt strikes in between, pin corruption occurs. BSRR sets or clears pins in a single atomic write.'
+  },
+  {
+    category: 'gpio', badge: 'Schmitt Trigger',
+    q: 'What is the role of an Input Schmitt Trigger on a microcontroller GPIO pin?',
+    options: [
+      'It introduces voltage hysteresis to turn noisy, slow-rising analog signals into clean, sharp digital square waves',
+      'It converts digital signals into audio pulses',
+      'It serves as a 12-bit ADC',
+      'It supplies 5V power to external sensors'
+    ],
+    ans: 0,
+    explain: 'Slow or noisy transitions can cause standard digital logic to oscillate rapidly. A Schmitt trigger uses two different threshold voltages ($V_{T+}$ and $V_{T-}$) to provide hysteresis, ensuring clean transitions.'
+  },
+  {
+    category: 'gpio', badge: 'Hardware Timers',
+    q: 'A microcontroller timer has a master clock of 16 MHz. With Prescaler (PSC) = 15 and Auto-Reload (ARR) = 999, what is the overflow frequency?',
+    options: [
+      '1,000 Hz (1.0 kHz)',
+      '10,000 Hz (10 kHz)',
+      '16,000 Hz (16 kHz)',
+      '100 Hz'
+    ],
+    ans: 0,
+    explain: 'Timer clock = $16\text{ MHz} / (15 + 1) = 1\text{ MHz}$. Overflow frequency = $1\text{ MHz} / (999 + 1) = 1,000\text{ Hz} = 1.0\text{ kHz}$.'
+  },
+  {
+    category: 'gpio', badge: 'PWM Generation',
+    q: 'In Timer Output Compare PWM mode with ARR = 999 and CCR = 250 (Active High), what is the generated Duty Cycle?',
+    options: [
+      '25.0%',
+      '50.0%',
+      '75.0%',
+      '2.5%'
+    ],
+    ans: 0,
+    explain: 'Duty Cycle $\% = (CCR / ARR) \times 100 = (250 / 1000) \times 100 = 25.0\%$.'
+  },
+  {
+    category: 'adc_irq', badge: 'SAR ADC',
+    q: 'How does a Successive Approximation Register (SAR) ADC determine the digital code for an analog input voltage?',
+    options: [
+      'It executes a binary search algorithm, testing from MSB down to LSB against an internal DAC and analog comparator',
+      'It counts up one step at a time from 0 to 4095',
+      'It measures the time required to charge a capacitor to 3.3V',
+      'It utilizes 4096 individual voltage comparators in parallel'
+    ],
+    ans: 0,
+    explain: 'A SAR ADC performs a binary search. For an 8-bit ADC, it completes the conversion in exactly 8 clock cycles by testing bit 7, then bit 6, down to bit 0 against its internal DAC.'
+  },
+  {
+    category: 'adc_irq', badge: 'ADC Quantization',
+    q: 'With a 12-bit ADC and a reference voltage $V_{ref} = 3.3\text{ V}$, what is the smallest detectable voltage step (1 LSB)?',
+    options: [
+      '~0.806 mV (3.3V / 4095)',
+      '~3.300 mV',
+      '~12.89 mV',
+      '~0.080 mV'
+    ],
+    ans: 0,
+    explain: 'Resolution = $V_{ref} / (2^{12} - 1) = 3.3\text{ V} / 4095 \approx 0.0008058\text{ V} \approx 0.806\text{ mV}$.'
+  },
+  {
+    category: 'adc_irq', badge: 'NVIC Tail-Chaining',
+    q: 'What is "Interrupt Tail-Chaining" in ARM Cortex-M processors?',
+    options: [
+      'A hardware feature that transitions directly between two pending ISRs in only 6 clock cycles without unstacking and re-stacking registers',
+      'Chaining multiple peripheral timers to create a 64-bit counter',
+      'A software recursive bug that crashes the stack',
+      'Disabling interrupts globally using PRIMASK'
+    ],
+    ans: 0,
+    explain: 'Tail-chaining reduces latency to just 6 clock cycles. If an interrupt is already pending when exiting an ISR, the CPU leaves the context registers on the stack and immediately vectors to the next ISR.'
+  },
+  {
+    category: 'adc_irq', badge: 'Interrupt Stacking',
+    q: 'Which registers are automatically pushed onto the stack by ARM Cortex-M hardware upon entering an interrupt?',
+    options: [
+      'R0-R3, R12, LR, PC, and xPSR (8 words = 32 bytes)',
+      'All 16 registers R0 through R15',
+      'Only the Program Counter (PC)',
+      'Only the Stack Pointer (SP)'
+    ],
+    ans: 0,
+    explain: 'Cortex-M hardware automatically pushes R0-R3, R12, LR, PC, and xPSR in 12 clock cycles. R4-R11 are callee-saved registers and are preserved by software if needed by C functions.'
+  },
+  {
+    category: 'adc_irq', badge: 'Priority Inversion / NVIC',
+    q: 'If Interrupt A (Priority 1) is executing and Interrupt B (Priority 0) fires, what does the NVIC do (assuming 0 is highest)?',
+    options: [
+      'The NVIC immediately preempts Interrupt A and executes Interrupt B because Priority 0 has higher urgency',
+      'The NVIC ignores Interrupt B permanently',
+      'The NVIC resets the CPU core',
+      'Interrupt B must wait until Interrupt A finishes'
+    ],
+    ans: 0,
+    explain: 'In ARM NVIC, lower numerical value = higher priority. Priority 0 is more urgent than Priority 1. The NVIC immediately nests (preempts) Interrupt A, runs Interrupt B, and then returns to A.'
+  }
+];
+
+let activeFilter = 'all';
+let currentFilteredList = [...fullQuizData];
+let currentQIndex = 0;
+let userScore = 0;
+let answeredCurrent = false;
+
+function filterQuiz(cat) {
+  activeFilter = cat;
+  document.querySelectorAll('#quiz .bus-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  if (cat === 'all') currentFilteredList = [...fullQuizData];
+  else currentFilteredList = fullQuizData.filter(item => item.category === cat);
+  restartQuiz();
+}
+
+function restartQuiz() {
+  currentQIndex = 0;
+  userScore = 0;
+  answeredCurrent = false;
+  document.getElementById('quizCard').style.display = 'block';
+  document.getElementById('quizResultView').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answeredCurrent = false;
+  const q = currentFilteredList[currentQIndex];
+
+  document.getElementById('quizCategoryBadge').textContent = q.badge;
+  document.getElementById('quizCounter').textContent = `Question ${currentQIndex + 1} of ${currentFilteredList.length}`;
+  document.getElementById('scoreLive').textContent = `Score: ${userScore} / ${currentQIndex}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const fbBox = document.getElementById('qFeedback');
+  fbBox.className = 'feedback-alert';
+  fbBox.textContent = '';
+
+  const nextBtn = document.getElementById('nextQBtn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = (currentQIndex === currentFilteredList.length - 1) ? 'View Final Results 🏆' : 'Next Question →';
+
+  const optsContainer = document.getElementById('qOptions');
+  optsContainer.innerHTML = '';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt-btn';
+    btn.innerHTML = `<span class="quiz-opt-idx">${letters[idx]}</span><span>${optText}</span>`;
+    btn.onclick = () => selectOption(idx);
+    optsContainer.appendChild(btn);
+  });
+}
+
+function selectOption(chosenIdx) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+
+  const q = currentFilteredList[currentQIndex];
+  const buttons = document.querySelectorAll('.quiz-opt-btn');
+  const fbBox = document.getElementById('qFeedback');
+
+  buttons.forEach(b => b.disabled = true);
+
+  if (chosenIdx === q.ans) {
+    userScore++;
+    buttons[chosenIdx].classList.add('correct');
+    fbBox.className = 'feedback-alert show corr';
+    fbBox.innerHTML = `<strong>Correct!</strong> ${q.explain}`;
+  } else {
+    buttons[chosenIdx].classList.add('wrong');
+    buttons[q.ans].classList.add('correct');
+    fbBox.className = 'feedback-alert show inc';
+    fbBox.innerHTML = `<strong>Incorrect.</strong> ${q.explain}`;
+  }
+
+  document.getElementById('scoreLive').textContent = `Score: ${userScore} / ${currentQIndex + 1}`;
+  document.getElementById('nextQBtn').disabled = false;
+}
+
+function nextQuestion() {
+  if (currentQIndex < currentFilteredList.length - 1) {
+    currentQIndex++;
+    renderQuestion();
+  } else {
+    showQuizResults();
+  }
+}
+
+function showQuizResults() {
+  document.getElementById('quizCard').style.display = 'none';
+  const resView = document.getElementById('quizResultView');
+  resView.style.display = 'block';
+
+  const total = currentFilteredList.length;
+  const pct = Math.round((userScore / total) * 100);
+
+  document.getElementById('resultTitle').textContent =
+    pct >= 85 ? `Silicon Mastery Achieved! ${userScore} / ${total} (${pct}%)` :
+    pct >= 65 ? `Solid Technical Understanding! ${userScore} / ${total} (${pct}%)` :
+    `Review Recommended: ${userScore} / ${total} (${pct}%)`;
+
+  document.getElementById('resultSubtitle').textContent =
+    pct >= 85 ? 'You have demonstrated deep mastery of ARM Cortex-M architecture, memory maps, MMIO volatile registers, GPIO transistors, timers/PWM, SAR ADCs, and NVIC interrupts!' :
+    'Review the interactive bus matrix, GPIO transistor simulations, and NVIC tail-chaining diagrams above to reinforce hardware concepts.';
+
+  const fg = document.getElementById('scoreCircleFg');
+  const offset = 377 - (377 * pct / 100);
+  setTimeout(() => { fg.style.strokeDashoffset = offset; }, 50);
+}
+
+renderQuestion();
+
+function copyCode(btn, elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    btn.style.background = 'var(--mint)';
+    btn.style.color = '#042523';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 1800);
+  });
+}
+</script>
+</body>
+</html>

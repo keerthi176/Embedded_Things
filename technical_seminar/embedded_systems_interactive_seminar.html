@@ -1,0 +1,1758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Systems, Logic Gates & Embedded Fundamentals — Interactive Engineering Seminar</title>
+<style>
+:root {
+  --site-primary: #14B8A6;
+  --site-secondary: #16253B;
+  --site-background: #080D1A;
+  --site-on-primary: #042523;
+  --site-on-secondary: #F4F8FF;
+  --site-on-background: #EEF4FF;
+  --site-font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --site-font-code: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  --ink: #EEF4FF;
+  --muted: #94A3B8;
+  --surface: #0F172A;
+  --surface-2: #1E293B;
+  --surface-3: #28374F;
+  --border: #23354E;
+  --accent: #3EE6D3;
+  --accent-2: #84EBE2;
+  --gold: #FBBF24;
+  --danger: #F87171;
+  --success: #34D399;
+  --info: #38BDF8;
+  --purple: #A78BFA;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--site-font-body);
+  background: var(--site-background);
+  color: var(--site-on-background);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--accent-2); text-decoration: underline; }
+button, input, select { font: inherit; }
+
+/* Sticky Header */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px clamp(16px, 4vw, 40px);
+  background: rgba(8, 13, 26, 0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.15rem; color: var(--ink); }
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--site-primary), #0D9488);
+  color: #042523; font-weight: 900; font-size: 1.25rem;
+  box-shadow: 0 0 20px rgba(20, 184, 166, 0.45);
+}
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(20, 184, 166, 0.12); color: var(--accent);
+  border: 1px solid rgba(20, 184, 166, 0.3); font-size: 0.78rem; font-weight: 700;
+}
+.badge-gold { background: rgba(251, 191, 36, 0.12); color: var(--gold); border-color: rgba(251, 191, 36, 0.3); }
+.badge-purple { background: rgba(167, 139, 250, 0.12); color: var(--purple); border-color: rgba(167, 139, 250, 0.3); }
+
+/* Layout */
+.layout {
+  display: grid; grid-template-columns: 285px minmax(0, 1fr);
+  max-width: 1760px; margin: 0 auto;
+}
+.sidebar {
+  position: sticky; top: 62px; height: calc(100vh - 62px);
+  overflow-y: auto; padding: 22px 14px 28px 20px;
+  border-right: 1px solid var(--border);
+  scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent;
+}
+.sidebar-label {
+  color: #64748B; text-transform: uppercase;
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+  margin: 14px 10px 8px;
+}
+.nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; margin-bottom: 3px;
+  border-radius: 10px; color: var(--muted);
+  font-size: 0.86rem; font-weight: 500;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+}
+.nav-link:hover { background: var(--surface); color: var(--ink); border-color: var(--border); }
+.nav-link.active {
+  background: var(--surface-2); color: var(--ink);
+  border-color: rgba(62, 230, 211, 0.45); font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.nav-num {
+  display: inline-grid; place-items: center;
+  min-width: 24px; height: 24px; border-radius: 6px;
+  background: rgba(20, 184, 166, 0.12); color: var(--accent);
+  font-size: 0.7rem; font-weight: 800; font-family: var(--site-font-code);
+}
+.sidebar-progress {
+  margin: 20px 10px 0; padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.progress-row { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 7px; }
+.progress-track { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--site-primary), var(--accent)); transition: width 0.2s ease; }
+
+/* Main Content */
+main { min-width: 0; padding: 0 clamp(20px, 4.5vw, 64px) 80px; }
+
+/* Hero */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.95fr);
+  align-items: center; gap: 40px; padding: 54px 0 48px;
+  border-bottom: 1px solid var(--border);
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--accent); font-size: 0.78rem; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 14px;
+}
+h1 {
+  font-size: clamp(2.4rem, 4.8vw, 4.2rem); font-weight: 900;
+  line-height: 1.1; letter-spacing: -0.04em; margin-bottom: 18px;
+}
+.hero-p {
+  color: var(--muted); font-size: clamp(1rem, 1.35vw, 1.15rem);
+  max-width: 720px; line-height: 1.7; margin-bottom: 26px;
+}
+.hero-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 20px; border-radius: 11px;
+  font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  border: 1px solid transparent; transition: all 0.18s ease;
+  text-decoration: none; user-select: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--site-primary), #0D9488);
+  color: var(--site-on-primary); box-shadow: 0 4px 18px rgba(20, 184, 166, 0.35);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(20, 184, 166, 0.5); color: #042523; text-decoration: none; }
+.btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+.btn-secondary:hover { background: var(--surface-2); border-color: var(--accent); text-decoration: none; }
+.btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 720px; }
+.stat-box {
+  padding: 14px 18px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.stat-num { font-size: 1.55rem; font-weight: 900; color: var(--accent); font-family: var(--site-font-code); }
+.stat-lbl { font-size: 0.76rem; color: var(--muted); }
+
+/* Hero Visual: Logic & Bits Visual */
+.hero-visual {
+  position: relative; min-height: 360px; display: grid; place-items: center;
+  background: radial-gradient(circle at center, #15273C 0%, #0E1A2B 50%, #080D1A 100%);
+  border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+}
+.hero-bg-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(45, 75, 105, 0.22) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(45, 75, 105, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.hero-chip-glow {
+  position: absolute; width: 230px; height: 230px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.32) 0%, transparent 70%);
+  animation: chipPulse 3.5s ease-in-out infinite;
+}
+@keyframes chipPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.6; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+.chip-unit {
+  position: relative; z-index: 2; width: 185px; height: 185px;
+  background: #0B192A; border: 2px solid var(--accent);
+  border-radius: 22px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  box-shadow: 0 0 34px rgba(62, 230, 211, 0.28), inset 0 0 22px rgba(20, 184, 166, 0.2);
+}
+.chip-unit strong { font-size: 1.7rem; font-weight: 900; color: var(--accent); letter-spacing: 0.05em; font-family: var(--site-font-code); }
+.chip-unit span { font-size: 0.72rem; color: var(--muted); font-weight: 700; letter-spacing: 0.12em; }
+.float-tag {
+  position: absolute; z-index: 3; padding: 6px 12px;
+  border-radius: 8px; background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+}
+.ft-1 { top: 10%; left: 6%; color: #38BDF8; border-color: rgba(56, 189, 248, 0.4); }
+.ft-2 { top: 16%; right: 6%; color: #A78BFA; border-color: rgba(167, 139, 250, 0.4); }
+.ft-3 { bottom: 12%; left: 6%; color: #34D399; border-color: rgba(52, 211, 153, 0.4); }
+.ft-4 { bottom: 18%; right: 6%; color: #FBBF24; border-color: rgba(251, 191, 36, 0.4); }
+
+/* Common Sections */
+.section { padding: 74px 0 16px; scroll-margin-top: 76px; }
+.section-kicker {
+  font-size: 0.76rem; font-weight: 800; letter-spacing: 0.15em;
+  color: var(--accent); text-transform: uppercase; margin-bottom: 8px;
+}
+h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.7rem); font-weight: 900;
+  letter-spacing: -0.035em; line-height: 1.15; margin-bottom: 12px;
+}
+.section-intro {
+  color: var(--muted); font-size: 1.05rem; max-width: 880px;
+  line-height: 1.7; margin-bottom: 28px;
+}
+h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 12px; }
+h4 { font-size: 1.05rem; font-weight: 750; margin-bottom: 8px; color: var(--ink); }
+
+/* Cards & Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.card {
+  padding: 24px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.card-icon {
+  width: 44px; height: 44px; border-radius: 11px;
+  display: grid; place-items: center; margin-bottom: 16px;
+  background: rgba(20, 184, 166, 0.12); color: var(--accent);
+  font-weight: 900; font-size: 1.15rem; font-family: var(--site-font-code);
+}
+.card p { color: var(--muted); font-size: 0.92rem; line-height: 1.65; }
+
+/* Code Boxes */
+.codebox {
+  border: 1px solid var(--border); border-radius: 12px;
+  background: #060B14; overflow: hidden; margin: 16px 0;
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: #0D1728; border-bottom: 1px solid var(--border);
+  font-size: 0.78rem; font-family: var(--site-font-code); color: var(--muted);
+}
+.copy-btn {
+  background: var(--surface-2); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 10px; font-size: 0.72rem; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.copy-btn:hover { background: var(--site-primary); color: #042523; }
+.codebox pre {
+  margin: 0; padding: 18px; overflow-x: auto;
+  font-family: var(--site-font-code); font-size: 0.86rem;
+  line-height: 1.65; color: #D7F9F4;
+}
+
+/* =============================================================
+   SECTION 01: NUMBER SYSTEMS CONVERTER LAB
+   ============================================================= */
+.num-lab-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 26px; margin: 24px 0;
+}
+.num-inputs-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px;
+}
+.num-input-group label {
+  display: block; font-size: 0.76rem; font-weight: 800; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 6px; font-family: var(--site-font-code);
+}
+.num-input-field {
+  width: 100%; background: #060B14; border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 10px 14px; color: var(--ink);
+  font-family: var(--site-font-code); font-size: 1.15rem; font-weight: 800;
+  outline: none; transition: border-color 0.15s ease;
+}
+.num-input-field:focus { border-color: var(--accent); }
+
+/* Interactive 8-Bit Interactive Switches */
+.bits-container {
+  margin: 20px 0; padding: 18px; background: #070D18;
+  border-radius: 12px; border: 1px solid var(--border);
+}
+.bits-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;
+}
+.bit-switches {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+}
+.bit-toggle {
+  background: var(--surface-2); border: 2px solid var(--border);
+  border-radius: 10px; padding: 12px 6px; text-align: center;
+  cursor: pointer; transition: all 0.15s ease; user-select: none;
+}
+.bit-toggle:hover { border-color: var(--accent); transform: translateY(-2px); }
+.bit-toggle.on {
+  background: rgba(20, 184, 166, 0.2); border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(62, 230, 211, 0.35);
+}
+.bit-weight { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; font-family: var(--site-font-code); }
+.bit-digit { font-size: 1.6rem; font-weight: 900; color: var(--muted); font-family: var(--site-font-code); }
+.bit-toggle.on .bit-digit { color: var(--accent); }
+.bit-pos { font-size: 0.65rem; color: #64748B; margin-top: 4px; font-family: var(--site-font-code); }
+
+/* Visual Nibble & Math Breakdown */
+.breakdown-box {
+  background: #091220; border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 20px; margin-top: 16px;
+  font-family: var(--site-font-code); font-size: 0.86rem; color: #A5F3FC;
+}
+.breakdown-row { margin-bottom: 8px; line-height: 1.6; }
+
+/* =============================================================
+   SECTION 02: LOGIC GATES INTERACTIVE LAB
+   ============================================================= */
+.gate-lab-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 26px; margin: 24px 0;
+}
+.gate-selector-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+}
+.gate-btn {
+  padding: 8px 16px; border-radius: 8px; background: var(--surface-2);
+  border: 1px solid var(--border); color: var(--muted); font-size: 0.86rem;
+  font-weight: 800; cursor: pointer; transition: all 0.15s ease;
+  font-family: var(--site-font-code);
+}
+.gate-btn.active {
+  background: var(--site-primary); color: #042523; border-color: var(--site-primary);
+  box-shadow: 0 0 12px rgba(20, 184, 166, 0.3);
+}
+
+.gate-stage {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center;
+  background: #060B14; border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+}
+.gate-schematic-wrap {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 220px; position: relative;
+}
+#gateSvg { width: 100%; max-width: 380px; height: 180px; }
+
+.gate-truth-wrap {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px;
+}
+table.truth-table {
+  width: 100%; border-collapse: collapse; text-align: center;
+  font-family: var(--site-font-code); font-size: 0.86rem;
+}
+table.truth-table th {
+  padding: 8px 12px; background: #0E1726; color: var(--accent); border-bottom: 1px solid var(--border);
+}
+table.truth-table td {
+  padding: 8px 12px; border-bottom: 1px solid rgba(35, 53, 78, 0.5); color: var(--muted);
+}
+table.truth-table tr.active-row td {
+  background: rgba(20, 184, 166, 0.25); color: var(--accent); font-weight: 800;
+}
+
+/* Logic Inputs Control */
+.gate-inputs-bar {
+  display: flex; gap: 16px; align-items: center; justify-content: center;
+  margin-top: 14px;
+}
+.input-toggle-btn {
+  padding: 8px 16px; border-radius: 8px; background: #0E1726;
+  border: 1.5px solid var(--border); color: var(--ink); font-weight: 800;
+  font-family: var(--site-font-code); font-size: 0.95rem; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.input-toggle-btn.val-1 {
+  background: rgba(52, 211, 153, 0.2); border-color: var(--success); color: var(--success);
+}
+.input-toggle-btn.val-0 {
+  background: rgba(248, 113, 113, 0.15); border-color: var(--danger); color: var(--danger);
+}
+
+/* =============================================================
+   SECTION 03: BITWISE EVALUATOR & C REGISTER LAB
+   ============================================================= */
+.bitwise-lab {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin: 24px 0;
+}
+.calc-row {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
+}
+.calc-input {
+  background: #060B14; border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; color: var(--ink);
+  font-family: var(--site-font-code); font-size: 1.05rem; font-weight: 700; width: 110px;
+}
+.calc-select {
+  background: #060B14; border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; color: var(--accent);
+  font-family: var(--site-font-code); font-size: 1.05rem; font-weight: 800;
+}
+
+/* =============================================================
+   SECTION 04: PROTOCOLS CANVAS (UNDER THE HOOD)
+   ============================================================= */
+.proto-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 16px; }
+.proto-tab-btn {
+  padding: 10px 18px; border-radius: 10px; background: var(--surface);
+  border: 1px solid var(--border); color: var(--muted); font-weight: 750;
+  font-size: 0.9rem; cursor: pointer; transition: all 0.18s ease;
+}
+.proto-tab-btn.active {
+  background: var(--site-primary); color: #042523; border-color: var(--site-primary);
+}
+.proto-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.proto-panel.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.hw-canvas { width: 100%; height: 180px; display: block; border-radius: 8px; background: #060B16; margin: 12px 0; }
+
+/* =============================================================
+   SECTION 05: QUIZ ENGINE (CONVERSIONS & LOGIC GATES)
+   ============================================================= */
+.quiz-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px; margin: 24px 0;
+}
+.quiz-top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 22px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.quiz-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-btn {
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 700; cursor: pointer;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+  transition: all 0.15s ease;
+}
+.filter-btn.active {
+  background: var(--site-primary); color: #042523; border-color: var(--site-primary);
+}
+.quiz-q-text {
+  font-size: 1.22rem; font-weight: 800; line-height: 1.45;
+  margin: 18px 0 20px; color: var(--ink);
+}
+.quiz-options-list { display: grid; gap: 10px; margin-bottom: 20px; }
+.quiz-opt-btn {
+  display: flex; align-items: flex-start; gap: 12px; text-align: left;
+  padding: 14px 18px; border-radius: 12px;
+  background: var(--surface-2); border: 1.5px solid var(--border);
+  color: var(--ink); font-size: 0.92rem; cursor: pointer;
+  transition: all 0.15s ease; line-height: 1.45;
+}
+.quiz-opt-btn:hover { border-color: var(--accent); background: var(--surface-3); }
+.quiz-opt-letter {
+  min-width: 26px; height: 26px; border-radius: 7px;
+  background: rgba(255,255,255,0.06); display: grid; place-items: center;
+  font-weight: 800; font-size: 0.8rem; font-family: var(--site-font-code); color: var(--accent);
+}
+.quiz-opt-btn.correct { background: rgba(20, 184, 166, 0.22); border-color: var(--accent); }
+.quiz-opt-btn.correct .quiz-opt-letter { background: var(--accent); color: #042523; }
+.quiz-opt-btn.wrong { background: rgba(248, 113, 113, 0.18); border-color: var(--danger); }
+.quiz-opt-btn.wrong .quiz-opt-letter { background: var(--danger); color: #FFF; }
+
+.quiz-feedback-box {
+  padding: 16px 20px; border-radius: 10px; margin: 18px 0;
+  display: none; line-height: 1.6; font-size: 0.92rem;
+}
+.quiz-feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+.quiz-feedback-box.correct-fb { background: rgba(20, 184, 166, 0.15); border: 1px solid var(--accent); color: #D5F8F4; }
+.quiz-feedback-box.wrong-fb { background: rgba(248, 113, 113, 0.15); border: 1px solid var(--danger); color: #FFD4D4; }
+
+.quiz-nav-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 24px;
+}
+
+/* Score Ring */
+.score-circle-container {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 30px 10px; text-align: center;
+}
+.score-svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+.score-bg-circle { fill: none; stroke: var(--surface-3); stroke-width: 10; }
+.score-fg-circle {
+  fill: none; stroke: var(--accent); stroke-width: 10;
+  stroke-dasharray: 377; stroke-dashoffset: 377;
+  stroke-linecap: round; transition: stroke-dashoffset 1s ease-out;
+}
+
+/* Mobile Nav */
+.mobile-nav {
+  display: none; overflow-x: auto; padding: 10px 16px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 61px; z-index: 40; white-space: nowrap; gap: 8px;
+}
+.mobile-nav a {
+  display: inline-block; padding: 6px 12px; border-radius: 99px;
+  background: var(--surface-2); color: var(--muted); font-size: 0.78rem;
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 1040px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .mobile-nav { display: flex; }
+  .hero { grid-template-columns: 1fr; }
+  .gate-stage { grid-template-columns: 1fr; }
+  .num-inputs-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .bit-switches { grid-template-columns: repeat(4, 1fr); }
+  .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark">01</div>
+    <span>Digital Foundations <span style="color:var(--accent)">// NUMBER SYSTEMS &amp; LOGIC</span></span>
+  </div>
+  <div class="header-actions">
+    <span class="badge badge-gold">Interactive Engineering Hub</span>
+    <a class="btn btn-primary btn-sm" href="#numbers">Start Converter ↓</a>
+  </div>
+</header>
+
+<nav class="mobile-nav">
+  <a href="#numbers">01 Number Systems</a>
+  <a href="#gates">02 Logic Gates</a>
+  <a href="#bitwise">03 Bitwise C</a>
+  <a href="#protocols">04 Physical Bits</a>
+  <a href="#quiz">05 Practice Quiz (15)</a>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Curriculum Modules</div>
+    <a class="nav-link active" href="#hero"><span class="nav-num">00</span> Seminar Welcome</a>
+    <a class="nav-link" href="#numbers"><span class="nav-num">01</span> Number Systems Lab</a>
+    <a class="nav-link" href="#conversions"><span class="nav-num">02</span> Conversion Mechanics</a>
+    <a class="nav-link" href="#gates"><span class="nav-num">03</span> Logic Gates Simulator</a>
+    <a class="nav-link" href="#bitwise"><span class="nav-num">04</span> C Bitwise &amp; Registers</a>
+    <a class="nav-link" href="#protocols"><span class="nav-num">05</span> Bits to Physical Wires</a>
+    <a class="nav-link" href="#quiz"><span class="nav-num">06</span> Comprehensive Quiz (15)</a>
+
+    <div class="sidebar-progress">
+      <div class="progress-row">
+        <span>Progress</span>
+        <strong id="progText">0%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progFill"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div>
+        <div class="eyebrow">The Universal Language of Silicon</div>
+        <h1>From Bits &amp; Logic Gates to Microcontroller Registers</h1>
+        <p class="hero-p">
+          Every microcontroller, automotive ECU, and communication bus begins with two fundamental concepts: <strong>Number Systems</strong> (Binary, Hexadecimal, Decimal) and <strong>Boolean Logic Gates</strong> (AND, OR, NOT, XOR). Master the exact math, truth tables, and C bitwise operations that power real embedded engineering.
+        </p>
+        <div class="hero-btns">
+          <a class="btn btn-primary" href="#numbers">Launch Number Converter ⚡</a>
+          <a class="btn btn-secondary" href="#gates">Explore Logic Gates 🎛️</a>
+          <a class="btn btn-secondary" href="#quiz">Take 15-Question Quiz 📝</a>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num">Base 2, 10, 16</div>
+            <div class="stat-lbl">Live Bi-Directional Conversion</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">7 Gates</div>
+            <div class="stat-lbl">Interactive Truth Tables &amp; SVGs</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">15 Exam MCQs</div>
+            <div class="stat-lbl">With Step-by-Step Math Solutions</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-bg-grid"></div>
+        <div class="hero-chip-glow"></div>
+        <div class="float-tag ft-1">Binary: 0b10101111</div>
+        <div class="float-tag ft-2">Hex: 0xAF</div>
+        <div class="float-tag ft-3">Decimal: 175</div>
+        <div class="float-tag ft-4">XOR: A ⊕ B</div>
+        <div class="chip-unit">
+          <strong>0x5A</strong>
+          <span>0b01011010</span>
+          <span style="color:var(--gold);margin-top:4px">DEC: 90</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: NUMBER SYSTEMS CONVERTER LAB -->
+    <section class="section" id="numbers">
+      <div class="section-kicker">01 // The Number Systems Laboratory</div>
+      <h2>Interactive Base Converter &amp; Bit Visualizer</h2>
+      <p class="section-intro">
+        Type into any field below (Decimal, Hexadecimal, or Binary) or toggle the 8 physical bit switches. Watch how values transform across bases and see the exact mathematical weight breakdown:
+      </p>
+
+      <div class="num-lab-card">
+        <div class="num-inputs-grid">
+          <div class="num-input-group">
+            <label>Decimal (Base 10)</label>
+            <input type="number" id="inDec" class="num-input-field" value="165" min="0" max="255" oninput="onDecInput(this.value)">
+          </div>
+          <div class="num-input-group">
+            <label>Hexadecimal (Base 16)</label>
+            <input type="text" id="inHex" class="num-input-field" value="A5" maxlength="2" oninput="onHexInput(this.value)">
+          </div>
+          <div class="num-input-group">
+            <label>Binary (Base 2 - 8 Bits)</label>
+            <input type="text" id="inBin" class="num-input-field" value="10100101" maxlength="8" oninput="onBinInput(this.value)">
+          </div>
+        </div>
+
+        <div class="bits-container">
+          <div class="bits-header">
+            <span>Click any bit below to toggle its state (Bit 7 to Bit 0):</span>
+            <span style="color:var(--accent);font-family:var(--site-font-code);font-weight:700" id="bitSummary">High Nibble: 0xA (1010) | Low Nibble: 0x5 (0101)</span>
+          </div>
+          <div class="bit-switches" id="bitSwitchesContainer">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="breakdown-box">
+          <div class="breakdown-row" id="breakdownMath">
+            <strong>Mathematical Expansion (Powers of 2):</strong><br>
+            (1 × 128) + (0 × 64) + (1 × 32) + (0 × 16) + (0 × 8) + (1 × 4) + (0 × 2) + (1 × 1) = <strong>165</strong>
+          </div>
+          <div class="breakdown-row" id="breakdownHex">
+            <strong>Hexadecimal Nibble Grouping:</strong><br>
+            Upper 4 bits: <code>1010</code> = 10 = <strong>A</strong> | Lower 4 bits: <code>0101</code> = 5 = <strong>5</strong> ➔ <strong>0xA5</strong>
+          </div>
+          <div class="breakdown-row" id="breakdownTwos">
+            <strong>Two's Complement (Signed 8-bit):</strong> MSB is 1 ➔ Negative number: <code>-91</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: CONVERSION MECHANICS EXPLAINED -->
+    <section class="section" id="conversions">
+      <div class="section-kicker">02 // Conversion Mechanics Deep Dive</div>
+      <h2>How Number Conversions Work in Silicon</h2>
+      <p class="section-intro">
+        Understanding the mathematical rules of base conversions is essential for register manipulation, sensor data parsing, and debugging memory dumps:
+      </p>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-icon">16</div>
+          <h3>Why Hexadecimal?</h3>
+          <p>
+            Computers store data in binary (0s and 1s), but reading 32 bits like <code>1101101011110000...</code> is prone to human error.<br><br>
+            Since $2^4 = 16$, <strong>exactly 4 binary bits map to 1 hex digit</strong> (0-9, A-F). A full byte (8 bits) is always represented by exactly 2 hex characters (e.g. <code>0xFF = 255</code>).
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">÷2</div>
+          <h3>Decimal to Binary / Hex</h3>
+          <p>
+            To convert Decimal to Binary, perform <strong>repeated division by 2</strong> and record the remainders from bottom to top (LSB to MSB).<br><br>
+            To convert to Hexadecimal, divide by 16 repeatedly. Example: $165 \div 16 = 10$ with remainder $5$. Since $10 = \text{'A'}$, the result is <code>0xA5</code>!
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">±</div>
+          <h3>Two's Complement</h3>
+          <p>
+            Microcontrollers represent negative numbers using <strong>Two's Complement</strong>:<br>
+            1. Write positive number in binary (e.g. $+5 = \text{0000 0101}$).<br>
+            2. Invert all bits (One's complement: $\text{1111 1010}$).<br>
+            3. Add 1 ($\text{1111 1011} = -5$).<br>
+            This allows hardware adders to perform subtraction using standard addition circuitry!
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 03: LOGIC GATES INTERACTIVE LAB -->
+    <section class="section" id="gates">
+      <div class="section-kicker">03 // Digital Logic Gates</div>
+      <h2>Interactive Logic Gates Simulator</h2>
+      <p class="section-intro">
+        Logic gates are the microscopic transistors inside the CPU that perform binary decisions. Click any gate below, toggle Inputs A and B, and watch the circuit output and truth table update in real time:
+      </p>
+
+      <div class="gate-lab-card">
+        <div class="gate-selector-bar">
+          <button class="gate-btn active" onclick="selectGate('AND')">AND Gate (&amp;)</button>
+          <button class="gate-btn" onclick="selectGate('OR')">OR Gate (|)</button>
+          <button class="gate-btn" onclick="selectGate('NOT')">NOT Gate (~)</button>
+          <button class="gate-btn" onclick="selectGate('XOR')">XOR Gate (^)</button>
+          <button class="gate-btn" onclick="selectGate('NAND')">NAND Gate</button>
+          <button class="gate-btn" onclick="selectGate('NOR')">NOR Gate</button>
+          <button class="gate-btn" onclick="selectGate('XNOR')">XNOR Gate</button>
+        </div>
+
+        <div class="gate-stage">
+          <div class="gate-schematic-wrap">
+            <svg id="gateSvg" viewBox="0 0 360 160">
+              <!-- SVG drawn by JS -->
+            </svg>
+            <div class="gate-inputs-bar">
+              <button class="input-toggle-btn val-0" id="btnInputA" onclick="toggleGateInput('A')">Input A: 0</button>
+              <button class="input-toggle-btn val-0" id="btnInputB" onclick="toggleGateInput('B')">Input B: 0</button>
+              <span style="font-weight:800;font-size:1.1rem;color:var(--accent);margin-left:14px" id="lblOutput">Output Y: 0</span>
+            </div>
+          </div>
+
+          <div class="gate-truth-wrap">
+            <h4 id="gateTitle" style="color:var(--accent);margin-bottom:8px">AND Gate (Y = A · B)</h4>
+            <p id="gateDesc" style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">Output is 1 ONLY when both Input A and Input B are 1.</p>
+            <table class="truth-table">
+              <thead>
+                <tr><th>Input A</th><th>Input B</th><th>Output Y</th></tr>
+              </thead>
+              <tbody id="truthTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="codebox" style="margin-top:18px">
+          <div class="code-head">
+            <span id="gateCHead">C Firmware Application: AND Operator (&amp;) for Bit Masking</span>
+            <button class="copy-btn" onclick="copyCode(this, 'gateCSnippet')">Copy Code</button>
+          </div>
+          <pre id="gateCSnippet"><code>// Check if Button on Pin 3 is pressed (Testing Bit 3)
+if (GPIOA->IDR &amp; (1U &lt;&lt; 3)) {
+    // Pin 3 is HIGH
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: C BITWISE OPERATORS & REGISTERS -->
+    <section class="section" id="bitwise">
+      <div class="section-kicker">04 // Logic Gates in Embedded C</div>
+      <h2>Bitwise Operators: Manipulating Silicon Pins</h2>
+      <p class="section-intro">
+        How do software engineers use logic gates? Through C bitwise operators! The table and calculator below show how gates map directly to register manipulation:
+      </p>
+
+      <div class="bitwise-lab">
+        <div class="calc-row">
+          <label style="font-size:0.86rem;font-weight:700;color:var(--muted);width:100%">Live C Bitwise Expression Calculator:</label>
+          <input type="text" id="calcA" class="calc-input" value="0x35" oninput="evalBitwise()">
+          <select id="calcOp" class="calc-select" onchange="evalBitwise()">
+            <option value="&amp;">&amp; (Bitwise AND - Mask/Test)</option>
+            <option value="|">| (Bitwise OR - Set Bit)</option>
+            <option value="^">^ (Bitwise XOR - Toggle)</option>
+            <option value="&lt;&lt;">&lt;&lt; (Left Shift)</option>
+            <option value="&gt;&gt;">&gt;&gt; (Right Shift)</option>
+          </select>
+          <input type="text" id="calcB" class="calc-input" value="0x0F" oninput="evalBitwise()">
+          <span style="font-weight:800;font-size:1.2rem;color:var(--accent)">=</span>
+          <span style="font-weight:900;font-size:1.3rem;color:var(--gold);font-family:var(--site-font-code)" id="calcResult">0x05 (0b00000101)</span>
+        </div>
+
+        <div class="breakdown-box" id="calcStepBox">
+          0x35 = 0b00110101<br>
+          0x0F = 0b00001111<br>
+          ------------------- (AND Gate applied bit-by-bit)<br>
+          Result = 0b00000101 (Hex: 0x05, Dec: 5) ➔ <strong>Extracts lower 4 bits (nibble)!</strong>
+        </div>
+
+        <div class="grid-3" style="margin-top:20px">
+          <article class="card">
+            <h4>1. Set Bit (OR: <code>|=</code>)</h4>
+            <p>Force Bit 5 to 1 without touching any other pin:</p>
+            <div class="codebox"><pre><code>PORTB |= (1U &lt;&lt; 5);</code></pre></div>
+          </article>
+          <article class="card">
+            <h4>2. Clear Bit (AND NOT: <code>&amp;= ~</code>)</h4>
+            <p>Force Bit 5 to 0 safely without touching others:</p>
+            <div class="codebox"><pre><code>PORTB &amp;= ~(1U &lt;&lt; 5);</code></pre></div>
+          </article>
+          <article class="card">
+            <h4>3. Toggle Bit (XOR: <code>^=</code>)</h4>
+            <p>Invert Bit 5 (0 becomes 1, 1 becomes 0):</p>
+            <div class="codebox"><pre><code>PORTB ^= (1U &lt;&lt; 5);</code></pre></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: HOW BITS TRAVEL ON PHYSICAL WIRES -->
+    <section class="section" id="protocols">
+      <div class="section-kicker">05 // Under The Same Hood</div>
+      <h2>How Numbers &amp; Gates Become Serial Communication</h2>
+      <p class="section-intro">
+        A serial protocol is simply a sequence of logic HIGHs (1s) and LOWs (0s) generated by internal shift registers and driven onto copper wires. Watch how your Hex and Binary values physically travel:
+      </p>
+
+      <div class="proto-tabs">
+        <button class="proto-tab-btn active" onclick="switchProto('uart')">UART Serial</button>
+        <button class="proto-tab-btn" onclick="switchProto('spi')">SPI Bus</button>
+        <button class="proto-tab-btn" onclick="switchProto('i2c')">I²C Bus</button>
+        <button class="proto-tab-btn" onclick="switchProto('can')">CAN Differential</button>
+      </div>
+
+      <div class="proto-panel active" id="panel-uart">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <h4>UART: Transmitting ASCII 'A' (Hex 0x41 = 0b01000001)</h4>
+          <button class="btn btn-primary btn-sm" onclick="sendUartPacket()">▶ Transmit Bits on Wire</button>
+        </div>
+        <canvas id="uartHwCanvas" class="hw-canvas" width="900" height="180"></canvas>
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:8px">
+          Line idles at HIGH (3.3V). Transmission starts with Start bit (LOW), then 8 data bits sent LSB first, followed by Stop bit (HIGH).
+        </p>
+      </div>
+
+      <div class="proto-panel" id="panel-spi">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <h4>SPI: 4-Wire Synchronous Shift Register Exchange</h4>
+          <button class="btn btn-primary btn-sm" onclick="sendSpiBurst()">▶ Clock 8 Bits Full-Duplex</button>
+        </div>
+        <canvas id="spiwHwCanvas" class="hw-canvas" width="900" height="180"></canvas>
+      </div>
+
+      <div class="proto-panel" id="panel-i2c">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <h4>I²C: 7-Bit Address + ACK/NACK Handshake</h4>
+          <button class="btn btn-primary btn-sm" onclick="queryI2cSlave(0x48)">▶ Query Address 0x48</button>
+        </div>
+        <canvas id="i2cHwCanvas" class="hw-canvas" width="900" height="180"></canvas>
+      </div>
+
+      <div class="proto-panel" id="panel-can">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <h4>CAN: Differential Dominant (0) &amp; Recessive (1)</h4>
+          <button class="btn btn-primary btn-sm" onclick="simulateCanCollision()">▶ Simulate Bus Collision</button>
+        </div>
+        <canvas id="canHwCanvas" class="hw-canvas" width="900" height="180"></canvas>
+      </div>
+    </section>
+
+    <!-- SECTION 06: COMPREHENSIVE QUIZ (CONVERSIONS & GATES) -->
+    <section class="section" id="quiz">
+      <div class="section-kicker">06 // Knowledge Check &amp; Exam</div>
+      <h2>Number Systems &amp; Logic Gates Examination</h2>
+      <p class="section-intro">
+        15 practical multiple-choice questions covering Hex/Binary/Decimal conversions, Two's Complement, Logic Gate Truth Tables, and C Bitwise Operations:
+      </p>
+
+      <div class="quiz-box">
+        <div class="quiz-top-bar">
+          <div>
+            <span class="badge" id="quizCategoryBadge">Category: All Questions</span>
+            <span style="color:var(--muted);font-size:0.85rem;margin-left:10px" id="quizCounter">Question 1 of 15</span>
+          </div>
+          <div class="quiz-filters">
+            <button class="filter-btn active" onclick="filterQuiz('all')">All (15)</button>
+            <button class="filter-btn" onclick="filterQuiz('conv')">Conversions</button>
+            <button class="filter-btn" onclick="filterQuiz('gates')">Logic Gates</button>
+            <button class="filter-btn" onclick="filterQuiz('bitwise')">Bitwise C</button>
+          </div>
+        </div>
+
+        <div id="quizCard">
+          <div class="quiz-q-text" id="qText">Loading question...</div>
+          <div class="quiz-options-list" id="qOptions"></div>
+          <div class="quiz-feedback-box" id="qFeedback"></div>
+
+          <div class="quiz-nav-row">
+            <span style="font-size:0.88rem;color:var(--muted)" id="scoreLive">Score: 0 / 0</span>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-secondary btn-sm" onclick="restartQuiz()">Restart Quiz</button>
+              <button class="btn btn-primary btn-sm" id="nextQBtn" onclick="nextQuestion()" disabled>Next Question →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quizResultView" style="display:none">
+          <div class="score-circle-container">
+            <svg class="score-svg" viewBox="0 0 140 140">
+              <circle class="score-bg-circle" cx="70" cy="70" r="60"></circle>
+              <circle class="score-fg-circle" id="scoreCircleFg" cx="70" cy="70" r="60"></circle>
+            </svg>
+            <h3 style="margin-top:20px" id="resultTitle">Exam Completed!</h3>
+            <p style="color:var(--muted);max-width:500px;margin-bottom:24px" id="resultSubtitle">Detailed score review:</p>
+            <button class="btn btn-primary" onclick="restartQuiz()">Retake Examination</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:80px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:0.84rem">
+      <span>Digital Foundations Seminar · Number Systems, Logic Gates &amp; Silicon Protocols</span>
+      <span>Engineered for Interactive Technical Presentation</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+/* =============================================================
+   PROGRESS BAR & ACTIVE SECTION OBSERVER
+   ============================================================= */
+function updatePageProgress() {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = scrollable > 0 ? Math.min(100, Math.round((window.scrollY / scrollable) * 100)) : 0;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progText').textContent = pct + '%';
+}
+window.addEventListener('scroll', updatePageProgress, { passive: true });
+updatePageProgress();
+
+const navLinks = document.querySelectorAll('.sidebar .nav-link');
+const sections = document.querySelectorAll('main section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(sec => {
+    const top = sec.offsetTop - 120;
+    if (window.scrollY >= top) { current = sec.getAttribute('id'); }
+  });
+  navLinks.forEach(link => {
+    link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+  });
+}, { passive: true });
+
+function copyCode(btn, elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    btn.style.background = 'var(--site-primary)';
+    btn.style.color = '#042523';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 1800);
+  });
+}
+
+/* =============================================================
+   SECTION 01: NUMBER SYSTEMS CONVERTER ENGINE
+   ============================================================= */
+let currentByte = 165; // 0xA5 = 10100101
+
+function initBitSwitches() {
+  const container = document.getElementById('bitSwitchesContainer');
+  container.innerHTML = '';
+  const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+  for (let i = 0; i < 8; i++) {
+    const bitPos = 7 - i;
+    const weight = weights[i];
+    const el = document.createElement('div');
+    el.className = 'bit-toggle';
+    el.id = `bitToggle${bitPos}`;
+    el.onclick = () => toggleBitSwitch(bitPos);
+    el.innerHTML = `
+      <div class="bit-weight">2^${bitPos} = ${weight}</div>
+      <div class="bit-digit" id="bitDigit${bitPos}">0</div>
+      <div class="bit-pos">Bit ${bitPos}</div>
+    `;
+    container.appendChild(el);
+  }
+  syncFromByte();
+}
+
+function toggleBitSwitch(pos) {
+  currentByte ^= (1 << pos);
+  syncFromByte();
+}
+
+function onDecInput(val) {
+  let num = parseInt(val, 10);
+  if (isNaN(num)) num = 0;
+  if (num < 0) num = 0;
+  if (num > 255) num = 255;
+  currentByte = num;
+  syncFromByte(false, true, true);
+}
+
+function onHexInput(val) {
+  let num = parseInt(val, 16);
+  if (isNaN(num)) num = 0;
+  if (num > 255) num = 255;
+  currentByte = num;
+  syncFromByte(true, false, true);
+}
+
+function onBinInput(val) {
+  let cleaned = val.replace(/[^01]/g, '');
+  let num = parseInt(cleaned, 2);
+  if (isNaN(num)) num = 0;
+  if (num > 255) num = 255;
+  currentByte = num;
+  syncFromByte(true, true, false);
+}
+
+function syncFromByte(updateDec = true, updateHex = true, updateBin = true) {
+  if (updateDec) document.getElementById('inDec').value = currentByte;
+  if (updateHex) document.getElementById('inHex').value = currentByte.toString(16).toUpperCase().padStart(2, '0');
+  if (updateBin) document.getElementById('inBin').value = currentByte.toString(2).padStart(8, '0');
+
+  // Update Switches
+  const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+  let mathParts = [];
+  for (let pos = 7; pos >= 0; pos--) {
+    const isSet = (currentByte & (1 << pos)) !== 0;
+    const el = document.getElementById(`bitToggle${pos}`);
+    const d = document.getElementById(`bitDigit${pos}`);
+    if (el && d) {
+      el.classList.toggle('on', isSet);
+      d.textContent = isSet ? '1' : '0';
+    }
+    const w = 1 << pos;
+    mathParts.push(`(${isSet ? '1' : '0'} × ${w})`);
+  }
+
+  // High & Low Nibbles
+  const highNibble = (currentByte >> 4) & 0x0F;
+  const lowNibble = currentByte & 0x0F;
+  document.getElementById('bitSummary').textContent =
+    `Upper Nibble: 0x${highNibble.toString(16).toUpperCase()} (${highNibble.toString(2).padStart(4, '0')}) | Lower Nibble: 0x${lowNibble.toString(16).toUpperCase()} (${lowNibble.toString(2).padStart(4, '0')})`;
+
+  // Math Breakdown
+  document.getElementById('breakdownMath').innerHTML =
+    `<strong>Mathematical Expansion (Powers of 2):</strong><br>${mathParts.join(' + ')} = <strong>${currentByte}</strong>`;
+
+  document.getElementById('breakdownHex').innerHTML =
+    `<strong>Hexadecimal Nibble Grouping:</strong><br>Upper 4 bits: <code>${highNibble.toString(2).padStart(4, '0')}</code> = ${highNibble} = <strong>${highNibble.toString(16).toUpperCase()}</strong> | Lower 4 bits: <code>${lowNibble.toString(2).padStart(4, '0')}</code> = ${lowNibble} = <strong>${lowNibble.toString(16).toUpperCase()}</strong> ➔ <strong>0x${currentByte.toString(16).toUpperCase().padStart(2, '0')}</strong>`;
+
+  // Two's complement calculation
+  const signedVal = currentByte > 127 ? currentByte - 256 : currentByte;
+  document.getElementById('breakdownTwos').innerHTML =
+    `<strong>Two's Complement (Signed 8-bit):</strong> MSB (Bit 7) is ${currentByte >= 128 ? '1 ➔ Negative: ' : '0 ➔ Positive: '} <strong>${signedVal}</strong>`;
+}
+initBitSwitches();
+
+/* =============================================================
+   SECTION 02: LOGIC GATES SIMULATOR ENGINE
+   ============================================================= */
+let currentGate = 'AND';
+let inputA = 0;
+let inputB = 0;
+
+const gateInfo = {
+  AND: {
+    symbol: 'Y = A · B',
+    desc: 'Output is 1 ONLY when both Input A and Input B are 1.',
+    cHead: 'C Bitwise AND (&): Bit Masking & Testing Bits',
+    cCode: `// 1. Test if Pin 3 is HIGH
+if (GPIOA->IDR & (1U << 3)) {
+    // Pin 3 is asserted
+}
+
+// 2. Clear Bit 4 without touching other pins
+GPIOB->ODR &= ~(1U << 4);`,
+    eval: (a, b) => a & b,
+    table: [[0,0,0], [0,1,0], [1,0,0], [1,1,1]]
+  },
+  OR: {
+    symbol: 'Y = A + B',
+    desc: 'Output is 1 if either Input A OR Input B (or both) are 1.',
+    cHead: 'C Bitwise OR (|): Setting Register Bits',
+    cCode: `// Set Bit 5 (Output HIGH) without altering any other pin
+GPIOB->ODR |= (1U << 5);
+
+// Configure multiple peripheral clock enables simultaneously
+RCC->APB1ENR |= (RCC_APB1ENR_TIM2EN | RCC_APB1ENR_USART2EN);`,
+    eval: (a, b) => a | b,
+    table: [[0,0,0], [0,1,1], [1,0,1], [1,1,1]]
+  },
+  NOT: {
+    symbol: 'Y = ~A',
+    desc: 'Inverter: Flips 0 to 1, and 1 to 0 (Unary operator, ignores Input B).',
+    cHead: 'C Bitwise NOT (~): Creating Inverted Bitmasks',
+    cCode: `// (1U << 3)        = 0b00001000
+// ~(1U << 3)       = 0b11110111  (All 1s except Bit 3)
+// REG &= ~(1U << 3) forces Bit 3 to 0 safely!
+PORTA &= ~(1U << 3);`,
+    eval: (a, b) => a ? 0 : 1,
+    table: [[0,0,1], [0,1,1], [1,0,0], [1,1,0]]
+  },
+  XOR: {
+    symbol: 'Y = A ⊕ B',
+    desc: 'Exclusive OR: Output is 1 if inputs are DIFFERENT (0,1 or 1,0). Output is 0 if inputs are identical.',
+    cHead: 'C Bitwise XOR (^): Toggling Bits & Parity Check',
+    cCode: `// Toggle LED Pin 5 on every timer tick (0 -> 1, 1 -> 0)
+GPIOB->ODR ^= (1U << 5);
+
+// Fast register swap without temporary variable
+x ^= y; y ^= x; x ^= y;`,
+    eval: (a, b) => a ^ b,
+    table: [[0,0,0], [0,1,1], [1,0,1], [1,1,0]]
+  },
+  NAND: {
+    symbol: 'Y = ~(A · B)',
+    desc: 'Universal Gate: Inverted AND. Output is 0 ONLY when both inputs are 1.',
+    cHead: 'Universal Logic: Any digital circuit can be built entirely from NAND gates',
+    cCode: `// NAND operation in C
+uint8_t result = ~(input_a & input_b) & 0xFF;`,
+    eval: (a, b) => (a & b) ? 0 : 1,
+    table: [[0,0,1], [0,1,1], [1,0,1], [1,1,0]]
+  },
+  NOR: {
+    symbol: 'Y = ~(A + B)',
+    desc: 'Universal Gate: Inverted OR. Output is 1 ONLY when both inputs are 0.',
+    cHead: 'CMOS Transistor Implementation of NOR Logic',
+    cCode: `// NOR operation in C
+uint8_t result = ~(input_a | input_b) & 0xFF;`,
+    eval: (a, b) => (a | b) ? 0 : 1,
+    table: [[0,0,1], [0,1,0], [1,0,0], [1,1,0]]
+  },
+  XNOR: {
+    symbol: 'Y = ~(A ⊕ B)',
+    desc: 'Equivalence Detector: Output is 1 when inputs are IDENTICAL (both 0 or both 1).',
+    cHead: 'Equality Comparator Logic',
+    cCode: `// XNOR tests bitwise equality
+uint8_t equality = ~(a ^ b) & 0xFF;`,
+    eval: (a, b) => (a ^ b) ? 0 : 1,
+    table: [[0,0,1], [0,1,0], [1,0,0], [1,1,1]]
+  }
+};
+
+function selectGate(name) {
+  currentGate = name;
+  document.querySelectorAll('.gate-btn').forEach(b => b.classList.toggle('active', b.textContent.includes(name)));
+  updateGateStage();
+}
+
+function toggleGateInput(which) {
+  if (which === 'A') inputA = 1 - inputA;
+  if (which === 'B') inputB = 1 - inputB;
+  updateGateStage();
+}
+
+function updateGateStage() {
+  const g = gateInfo[currentGate];
+  const out = g.eval(inputA, inputB);
+
+  // Update Buttons
+  const btnA = document.getElementById('btnInputA');
+  const btnB = document.getElementById('btnInputB');
+  btnA.textContent = `Input A: ${inputA}`;
+  btnA.className = `input-toggle-btn val-${inputA}`;
+  btnB.textContent = `Input B: ${inputB}`;
+  btnB.className = `input-toggle-btn val-${inputB}`;
+  if (currentGate === 'NOT') btnB.style.display = 'none';
+  else btnB.style.display = 'inline-block';
+
+  document.getElementById('lblOutput').textContent = `Output Y: ${out}`;
+  document.getElementById('gateTitle').textContent = `${currentGate} Gate (${g.symbol})`;
+  document.getElementById('gateDesc').textContent = g.desc;
+  document.getElementById('gateCHead').textContent = g.cHead;
+  document.getElementById('gateCSnippet').innerHTML = `<code>${g.cCode}</code>`;
+
+  // Draw Truth Table
+  const tbody = document.getElementById('truthTableBody');
+  tbody.innerHTML = '';
+  g.table.forEach(row => {
+    const tr = document.createElement('tr');
+    if (row[0] === inputA && (currentGate === 'NOT' || row[1] === inputB)) {
+      tr.className = 'active-row';
+    }
+    tr.innerHTML = `<td>${row[0]}</td><td>${currentGate === 'NOT' ? '-' : row[1]}</td><td><strong>${row[2]}</strong></td>`;
+    tbody.appendChild(tr);
+  });
+
+  drawGateSvg(out);
+}
+
+function drawGateSvg(out) {
+  const svg = document.getElementById('gateSvg');
+  const colorA = inputA === 1 ? '#34D399' : '#64748B';
+  const colorB = inputB === 1 ? '#34D399' : '#64748B';
+  const colorY = out === 1 ? '#3EE6D3' : '#64748B';
+
+  let gatePath = '';
+  if (currentGate === 'AND' || currentGate === 'NAND') {
+    gatePath = `
+      <path d="M 120 40 L 170 40 A 40 40 0 0 1 170 120 L 120 120 Z" fill="#0E1A2E" stroke="${colorY}" stroke-width="3"/>
+    `;
+  } else if (currentGate === 'OR' || currentGate === 'NOR') {
+    gatePath = `
+      <path d="M 115 40 Q 150 40 185 80 Q 150 120 115 120 Q 140 80 115 40 Z" fill="#0E1A2E" stroke="${colorY}" stroke-width="3"/>
+    `;
+  } else if (currentGate === 'XOR' || currentGate === 'XNOR') {
+    gatePath = `
+      <path d="M 105 40 Q 130 80 105 120" fill="none" stroke="${colorY}" stroke-width="3"/>
+      <path d="M 118 40 Q 155 40 188 80 Q 155 120 118 120 Q 143 80 118 40 Z" fill="#0E1A2E" stroke="${colorY}" stroke-width="3"/>
+    `;
+  } else if (currentGate === 'NOT') {
+    gatePath = `
+      <path d="M 120 40 L 190 80 L 120 120 Z" fill="#0E1A2E" stroke="${colorY}" stroke-width="3"/>
+    `;
+  }
+
+  let bubble = '';
+  if (currentGate === 'NAND' || currentGate === 'NOR' || currentGate === 'NOT' || currentGate === 'XNOR') {
+    const bx = (currentGate === 'NOT' || currentGate === 'OR' || currentGate === 'NOR' || currentGate === 'XOR' || currentGate === 'XNOR') ? 194 : 214;
+    bubble = `<circle cx="${bx}" cy="80" r="5" fill="#0E1A2E" stroke="${colorY}" stroke-width="2"/>`;
+  }
+
+  const outStartX = bubble ? 204 : (currentGate === 'AND' ? 210 : 190);
+
+  svg.innerHTML = `
+    <!-- Wire A -->
+    <line x1="30" y1="55" x2="120" y2="55" stroke="${colorA}" stroke-width="3"/>
+    <circle cx="30" cy="55" r="4" fill="${colorA}"/>
+    <text x="15" y="60" fill="${colorA}" font-size="12" font-family="monospace" font-weight="bold">A</text>
+
+    <!-- Wire B -->
+    ${currentGate !== 'NOT' ? `
+    <line x1="30" y1="105" x2="120" y2="105" stroke="${colorB}" stroke-width="3"/>
+    <circle cx="30" cy="105" r="4" fill="${colorB}"/>
+    <text x="15" y="110" fill="${colorB}" font-size="12" font-family="monospace" font-weight="bold">B</text>
+    ` : ''}
+
+    <!-- Gate Body -->
+    ${gatePath}
+    ${bubble}
+
+    <!-- Output Wire Y -->
+    <line x1="${outStartX}" y1="80" x2="310" y2="80" stroke="${colorY}" stroke-width="3"/>
+    <circle cx="310" cy="80" r="5" fill="${colorY}"/>
+    <text x="325" y="85" fill="${colorY}" font-size="14" font-family="monospace" font-weight="bold">Y</text>
+  `;
+}
+updateGateStage();
+
+/* =============================================================
+   SECTION 03: BITWISE EVALUATOR
+   ============================================================= */
+function evalBitwise() {
+  const inA = document.getElementById('calcA').value.trim();
+  const op = document.getElementById('calcOp').value;
+  const inB = document.getElementById('calcB').value.trim();
+
+  let a = parseInt(inA, inA.startsWith('0x') ? 16 : inA.startsWith('0b') ? 2 : 10);
+  let b = parseInt(inB, inB.startsWith('0x') ? 16 : inB.startsWith('0b') ? 2 : 10);
+
+  if (isNaN(a)) a = 0;
+  if (isNaN(b)) b = 0;
+
+  let res = 0;
+  if (op === '&') res = a & b;
+  else if (op === '|') res = a | b;
+  else if (op === '^') res = a ^ b;
+  else if (op === '<<') res = (a << b) & 0xFF;
+  else if (op === '>>') res = (a >> b) & 0xFF;
+
+  res = res & 0xFF; // clamp to byte
+
+  const hexRes = '0x' + res.toString(16).toUpperCase().padStart(2, '0');
+  const binRes = '0b' + res.toString(2).padStart(8, '0');
+  document.getElementById('calcResult').textContent = `${hexRes} (${binRes})`;
+
+  const binA = (a & 0xFF).toString(2).padStart(8, '0');
+  const binB = (b & 0xFF).toString(2).padStart(8, '0');
+  const binOut = res.toString(2).padStart(8, '0');
+
+  document.getElementById('calcStepBox').innerHTML = `
+    Input A: <code>${binA}</code> (${inA})<br>
+    Input B: <code>${binB}</code> (${inB})<br>
+    ------------------------------------ [Operation: ${op}]<br>
+    Result : <code>${binOut}</code> (Hex: <strong>${hexRes}</strong>, Dec: <strong>${res}</strong>)
+  `;
+}
+evalBitwise();
+
+/* =============================================================
+   SECTION 05: PHYSICAL PROTOCOLS (CANVAS ANIMATIONS)
+   ============================================================= */
+function switchProto(protoKey) {
+  document.querySelectorAll('.proto-tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.proto-panel').forEach(p => p.classList.remove('active'));
+
+  event.currentTarget.classList.add('active');
+  const target = document.getElementById(`panel-${protoKey}`);
+  if (target) {
+    target.classList.add('active');
+    if (protoKey === 'uart') drawUartHw();
+    if (protoKey === 'spi') drawSpiHw();
+    if (protoKey === 'i2c') drawI2cHw();
+    if (protoKey === 'can') drawCanHw();
+  }
+}
+
+// UART
+let uartHwPackets = [];
+function drawUartHw() {
+  const canvas = document.getElementById('uartHwCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  drawChip(ctx, 120, 90, 130, 110, 'MCU A (TX)', '#3EE6D3', ['TX (PA9)', 'GND']);
+  drawChip(ctx, 780, 90, 130, 110, 'MCU B (RX)', '#38BDF8', ['RX (PA10)', 'GND']);
+
+  ctx.strokeStyle = '#3EE6D3'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(185, 75); ctx.lineTo(715, 75); ctx.stroke();
+
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(185, 110); ctx.lineTo(715, 110); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#64748B'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('Copper Wire: 115200 Baud (1 bit = 8.68 μs)', w / 2, 60);
+
+  for (let i = uartHwPackets.length - 1; i >= 0; i--) {
+    const p = uartHwPackets[i];
+    p.x += 8;
+
+    ctx.fillStyle = p.val === 1 ? '#3EE6D3' : '#F87171';
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(p.x, 75, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#042523'; ctx.font = 'bold 9px monospace';
+    ctx.fillText(p.label, p.x, 78);
+
+    if (p.x >= 715) uartHwPackets.splice(i, 1);
+  }
+
+  if (uartHwPackets.length > 0) requestAnimationFrame(drawUartHw);
+}
+
+function sendUartPacket() {
+  const val = 0x41; // ASCII 'A'
+  uartHwPackets = [];
+  uartHwPackets.push({ x: 185, val: 0, label: 'ST' });
+  for (let b = 0; b < 8; b++) {
+    const bitVal = (val >> b) & 1;
+    uartHwPackets.push({ x: 185 - (b + 1) * 45, val: bitVal, label: `D${b}` });
+  }
+  uartHwPackets.push({ x: 185 - 9 * 45, val: 1, label: 'SP' });
+  drawUartHw();
+}
+
+// SPI
+let spiPackets = [];
+function drawSpiHw() {
+  const canvas = document.getElementById('spiwHwCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  drawChip(ctx, 120, 95, 140, 140, 'MASTER MCU', '#3EE6D3', ['CS (PA4)', 'SCLK (PA5)', 'MOSI (PA7)', 'MISO (PA6)']);
+  drawChip(ctx, 780, 95, 140, 140, 'SLAVE SENSOR', '#A78BFA', ['CS', 'SCLK', 'MOSI', 'MISO']);
+
+  const lines = [
+    { y: 50, color: '#FBBF24', name: 'CS (Active LOW)' },
+    { y: 80, color: '#38BDF8', name: 'SCLK (Synchronous Clock)' },
+    { y: 110, color: '#3EE6D3', name: 'MOSI (Master Out ➔ Slave In)' },
+    { y: 140, color: '#A78BFA', name: 'MISO (Master In  Slave Out)' }
+  ];
+
+  lines.forEach(l => {
+    ctx.strokeStyle = l.color; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(190, l.y); ctx.lineTo(710, l.y); ctx.stroke();
+    ctx.fillStyle = '#64748B'; ctx.font = '9px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(l.name, w / 2, l.y - 5);
+  });
+
+  for (let i = spiPackets.length - 1; i >= 0; i--) {
+    const p = spiPackets[i];
+    p.x += p.dir * 7;
+    ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    if ((p.dir > 0 && p.x >= 710) || (p.dir < 0 && p.x <= 190)) spiPackets.splice(i, 1);
+  }
+
+  if (spiPackets.length > 0) requestAnimationFrame(drawSpiHw);
+}
+
+function sendSpiBurst() {
+  spiPackets = [];
+  for (let b = 0; b < 8; b++) {
+    spiPackets.push({ x: 190 - b * 40, y: 110, dir: 1, color: '#3EE6D3' });
+    spiPackets.push({ x: 710 + b * 40, y: 140, dir: -1, color: '#A78BFA' });
+  }
+  drawSpiHw();
+}
+
+// I2C
+let i2cPackets = [];
+function drawI2cHw() {
+  const canvas = document.getElementById('i2cHwCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  drawChip(ctx, 110, 100, 120, 120, 'I²C MASTER', '#3EE6D3', ['SCL', 'SDA']);
+  drawChip(ctx, 450, 100, 110, 90, 'SENSOR (0x48)', '#38BDF8', ['SCL', 'SDA']);
+  drawChip(ctx, 750, 100, 110, 90, 'EEPROM (0x50)', '#FBBF24', ['SCL', 'SDA']);
+
+  ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(170, 75); ctx.lineTo(820, 75); ctx.stroke();
+  ctx.strokeStyle = '#3EE6D3'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(170, 125); ctx.lineTo(820, 125); ctx.stroke();
+
+  ctx.fillStyle = '#64748B'; ctx.font = '9px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('Rp: 4.7kΩ Pull-ups to +3.3V', 280, 45);
+
+  for (let i = i2cPackets.length - 1; i >= 0; i--) {
+    const p = i2cPackets[i];
+    p.x += p.dir * 6;
+    ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(p.x, 125, 7, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#FFF'; ctx.font = '9px monospace';
+    ctx.fillText(p.lbl, p.x, 112);
+    if ((p.dir > 0 && p.x >= p.targetX) || (p.dir < 0 && p.x <= 170)) i2cPackets.splice(i, 1);
+  }
+
+  if (i2cPackets.length > 0) requestAnimationFrame(drawI2cHw);
+}
+
+function queryI2cSlave(addr) {
+  i2cPackets = [];
+  i2cPackets.push({ x: 170, targetX: 450, dir: 1, color: '#3EE6D3', lbl: `ADDR:0x${addr.toString(16).toUpperCase()}` });
+  setTimeout(() => {
+    i2cPackets.push({ x: 450, targetX: 170, dir: -1, color: '#38BDF8', lbl: 'ACK + DATA' });
+  }, 700);
+  drawI2cHw();
+}
+
+// CAN
+let canPackets = [];
+function drawCanHw() {
+  const canvas = document.getElementById('canHwCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  drawChip(ctx, 130, 95, 130, 110, 'ENGINE (0x120)', '#F87171', ['CAN_H', 'CAN_L']);
+  drawChip(ctx, 480, 95, 130, 110, 'BRAKE ABS (0x080)', '#34D399', ['CAN_H', 'CAN_L']);
+  drawChip(ctx, 800, 95, 130, 110, 'DASHBOARD (0x250)', '#38BDF8', ['CAN_H', 'CAN_L']);
+
+  ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(195, 75); ctx.lineTo(735, 75); ctx.stroke();
+  ctx.strokeStyle = '#3B82F6'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(195, 115); ctx.lineTo(735, 115); ctx.stroke();
+
+  for (let i = canPackets.length - 1; i >= 0; i--) {
+    const p = canPackets[i];
+    p.x += p.speed;
+    ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(p.x, 95, 8, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#FFF'; ctx.font = 'bold 9px monospace';
+    ctx.fillText(p.lbl, p.x, 80);
+    if (p.x > 800) canPackets.splice(i, 1);
+  }
+
+  if (canPackets.length > 0) requestAnimationFrame(drawCanHw);
+}
+
+function simulateCanCollision() {
+  canPackets = [];
+  canPackets.push({ x: 195, speed: 4, color: '#F87171', lbl: 'ID:0x120 (LOSE)' });
+  canPackets.push({ x: 480, speed: 6, color: '#34D399', lbl: 'ID:0x080 (WIN)' });
+  drawCanHw();
+}
+
+function drawChip(ctx, cx, cy, w, h, name, color, pins) {
+  ctx.shadowColor = color; ctx.shadowBlur = 10;
+  ctx.fillStyle = '#0B1526'; ctx.strokeStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(cx - w/2, cy - h/2, w, h, 10);
+  ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+
+  ctx.fillStyle = '#FFF'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(name, cx, cy - h/2 + 20);
+
+  ctx.fillStyle = '#94A3B8'; ctx.font = '9px monospace';
+  pins.forEach((pin, idx) => {
+    ctx.fillText(pin, cx, cy - h/2 + 40 + idx * 16);
+  });
+}
+setTimeout(() => { drawUartHw(); }, 200);
+
+/* =============================================================
+   SECTION 06: COMPREHENSIVE QUIZ DATA (CONVERSIONS & GATES)
+   ============================================================= */
+const fullQuizData = [
+  {
+    category: 'conv', badge: 'Hex to Binary',
+    q: 'What is the binary representation of the hexadecimal value 0x4F?',
+    options: ['0b01001111', '0b01001110', '0b01011111', '0b00101111'],
+    ans: 0,
+    explain: 'Convert each hex nibble independently: 4 = 0100 and F = 1111. Combining them yields 0b01001111.'
+  },
+  {
+    category: 'conv', badge: 'Binary to Decimal',
+    q: 'What is the decimal value of the binary byte 0b00101100?',
+    options: ['44', '36', '42', '52'],
+    ans: 0,
+    explain: 'Sum the active power-of-2 weights: (1 × 32) + (0 × 16) + (1 × 8) + (1 × 4) + (0 × 2) + (0 × 1) = 32 + 8 + 4 = 44.'
+  },
+  {
+    category: 'conv', badge: 'Decimal to Hex',
+    q: 'What is the hexadecimal representation of the decimal number 205?',
+    options: ['0xCD', '0xBD', '0xCE', '0xD5'],
+    ans: 0,
+    explain: 'Divide by 16: 205 ÷ 16 = 12 with remainder 13. Since 12 = C and 13 = D, the result is 0xCD.'
+  },
+  {
+    category: 'conv', badge: 'Two\'s Complement',
+    q: 'In an 8-bit signed two\'s complement system, what decimal value does 0b11111011 represent?',
+    options: ['-5', '-11', '251', '-6'],
+    ans: 0,
+    explain: 'Since the MSB is 1, it is negative. Invert all bits: 00000100 (4), then add 1: 5. Therefore, 0b11111011 = -5.'
+  },
+  {
+    category: 'conv', badge: 'Hex Nibbles',
+    q: 'How many binary bits are represented by exactly one hexadecimal digit?',
+    options: ['4 bits (1 nibble)', '8 bits (1 byte)', '2 bits', '16 bits'],
+    ans: 0,
+    explain: 'Since 2^4 = 16, exactly 4 binary bits (one nibble) map to one hexadecimal digit (0-F).'
+  },
+  {
+    category: 'gates', badge: 'AND Gate',
+    q: 'Under what condition will a 2-input AND gate produce an output of logic 1?',
+    options: [
+      'Only when both Input A and Input B are 1',
+      'When either Input A or Input B is 1',
+      'Only when both Input A and Input B are 0',
+      'When Input A differs from Input B'
+    ],
+    ans: 0,
+    explain: 'An AND gate requires ALL inputs to be logic 1 to assert an output of 1 (Y = A · B).'
+  },
+  {
+    category: 'gates', badge: 'XOR Gate',
+    q: 'What is the output of an XOR (Exclusive OR) gate when Input A = 1 and Input B = 1?',
+    options: ['0 (Logic LOW)', '1 (Logic HIGH)', 'High-Z (Floating)', 'Oscillating'],
+    ans: 0,
+    explain: 'An XOR gate yields 1 only when inputs are DIFFERENT. When both inputs are 1 (identical), the output is 0.'
+  },
+  {
+    category: 'gates', badge: 'Universal Gates',
+    q: 'Which pair of logic gates are known as "Universal Gates" because any digital logic circuit can be constructed exclusively using either of them?',
+    options: ['NAND and NOR', 'AND and OR', 'XOR and XNOR', 'NOT and AND'],
+    ans: 0,
+    explain: 'NAND and NOR gates are universal; by combining them in specific topologies, you can synthesize AND, OR, NOT, and XOR functions.'
+  },
+  {
+    category: 'gates', badge: 'Inverter',
+    q: 'If the input to a NOT gate is a logic 0 (0V), what is the resulting output voltage on a 3.3V microcontroller rail?',
+    options: ['3.3V (Logic 1)', '0V (Logic 0)', '1.65V', 'Floating'],
+    ans: 0,
+    explain: 'A NOT gate inverts the logic state: 0 (GND) becomes 1 (VDD = 3.3V).'
+  },
+  {
+    category: 'bitwise', badge: 'Bit Masking',
+    q: 'Which C bitwise statement forces Bit 4 of register PORTA to logic 1 without altering any other pin?',
+    options: [
+      'PORTA |= (1U << 4);',
+      'PORTA &= (1U << 4);',
+      'PORTA ^= (1U << 4);',
+      'PORTA = (1U << 4);'
+    ],
+    ans: 0,
+    explain: 'Using bitwise OR (|=) with a mask where Bit 4 is 1 sets Bit 4 to 1 while leaving all other bits unaffected.'
+  },
+  {
+    category: 'bitwise', badge: 'Bit Clearing',
+    q: 'What is the purpose of the statement: `REG &= ~(1U << 2);` in microcontroller firmware?',
+    options: [
+      'Clears Bit 2 to 0 without altering other bits',
+      'Sets Bit 2 to 1',
+      'Inverts all bits in the register',
+      'Checks if Bit 2 is high'
+    ],
+    ans: 0,
+    explain: '`~(1U << 2)` creates a mask of all 1s with a 0 at Bit 2. ANDing this with REG forces Bit 2 to 0.'
+  },
+  {
+    category: 'bitwise', badge: 'Bit Toggling',
+    q: 'Which C bitwise operator is used to toggle an LED pin on each iteration (0 -> 1, 1 -> 0)?',
+    options: [
+      '^ (Bitwise XOR)',
+      '& (Bitwise AND)',
+      '| (Bitwise OR)',
+      '~ (Bitwise NOT)'
+    ],
+    ans: 0,
+    explain: 'Bitwise XOR (^) with a 1 inverts the target bit: 0 ^ 1 = 1, and 1 ^ 1 = 0.'
+  },
+  {
+    category: 'bitwise', badge: 'Shift Operators',
+    q: 'What is the result of shifting the binary byte 0b00001100 left by 2 positions (`0b00001100 << 2`)?',
+    options: [
+      '0b00110000 (Decimal 48)',
+      '0b00000011 (Decimal 3)',
+      '0b00011000 (Decimal 24)',
+      '0b11000000 (Decimal 192)'
+    ],
+    ans: 0,
+    explain: 'Shifting left by 2 multiplies the value by 2^2 = 4. 12 × 4 = 48 (0b00110000).'
+  },
+  {
+    category: 'bitwise', badge: 'Evaluation',
+    q: 'What is the hexadecimal result of evaluating `0xAA & 0x55`?',
+    options: ['0x00', '0xFF', '0x55', '0xAA'],
+    ans: 0,
+    explain: '0xAA = 10101010 and 0x55 = 01010101. Since they share no active 1 bits at the same position, their bitwise AND is 0x00.'
+  },
+  {
+    category: 'conv', badge: 'Hex Mask Extraction',
+    q: 'To extract ONLY the lower nibble (bits 3 down to 0) of an incoming sensor byte, which bitmask should you AND with?',
+    options: ['0x0F', '0xF0', '0xFF', '0xAA'],
+    ans: 0,
+    explain: '0x0F in binary is 0b00001111. Performing `byte & 0x0F` zeroes out the upper 4 bits and preserves the lower 4 bits.'
+  }
+];
+
+let activeFilter = 'all';
+let currentFilteredList = [...fullQuizData];
+let currentQIndex = 0;
+let userScore = 0;
+let answeredCurrent = false;
+
+function filterQuiz(cat) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  if (cat === 'all') currentFilteredList = [...fullQuizData];
+  else currentFilteredList = fullQuizData.filter(item => item.category === cat);
+  restartQuiz();
+}
+
+function restartQuiz() {
+  currentQIndex = 0;
+  userScore = 0;
+  answeredCurrent = false;
+  document.getElementById('quizCard').style.display = 'block';
+  document.getElementById('quizResultView').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answeredCurrent = false;
+  const q = currentFilteredList[currentQIndex];
+
+  document.getElementById('quizCategoryBadge').textContent = q.badge;
+  document.getElementById('quizCounter').textContent = `Question ${currentQIndex + 1} of ${currentFilteredList.length}`;
+  document.getElementById('scoreLive').textContent = `Score: ${userScore} / ${currentQIndex}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const fbBox = document.getElementById('qFeedback');
+  fbBox.className = 'quiz-feedback-box';
+  fbBox.textContent = '';
+
+  const nextBtn = document.getElementById('nextQBtn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = (currentQIndex === currentFilteredList.length - 1) ? 'View Final Results 🏆' : 'Next Question →';
+
+  const optsContainer = document.getElementById('qOptions');
+  optsContainer.innerHTML = '';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt-btn';
+    btn.innerHTML = `<span class="quiz-opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+    btn.onclick = () => selectOption(idx);
+    optsContainer.appendChild(btn);
+  });
+}
+
+function selectOption(chosenIdx) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+
+  const q = currentFilteredList[currentQIndex];
+  const buttons = document.querySelectorAll('.quiz-opt-btn');
+  const fbBox = document.getElementById('qFeedback');
+
+  buttons.forEach(b => b.disabled = true);
+
+  if (chosenIdx === q.ans) {
+    userScore++;
+    buttons[chosenIdx].classList.add('correct');
+    fbBox.className = 'quiz-feedback-box show correct-fb';
+    fbBox.innerHTML = `<strong>Correct!</strong> ${q.explain}`;
+  } else {
+    buttons[chosenIdx].classList.add('wrong');
+    buttons[q.ans].classList.add('correct');
+    fbBox.className = 'quiz-feedback-box show wrong-fb';
+    fbBox.innerHTML = `<strong>Incorrect.</strong> ${q.explain}`;
+  }
+
+  document.getElementById('scoreLive').textContent = `Score: ${userScore} / ${currentQIndex + 1}`;
+  document.getElementById('nextQBtn').disabled = false;
+}
+
+function nextQuestion() {
+  if (currentQIndex < currentFilteredList.length - 1) {
+    currentQIndex++;
+    renderQuestion();
+  } else {
+    showQuizResults();
+  }
+}
+
+function showQuizResults() {
+  document.getElementById('quizCard').style.display = 'none';
+  const resView = document.getElementById('quizResultView');
+  resView.style.display = 'block';
+
+  const total = currentFilteredList.length;
+  const pct = Math.round((userScore / total) * 100);
+
+  document.getElementById('resultTitle').textContent =
+    pct >= 85 ? `Mastery Achieved! ${userScore} / ${total} (${pct}%)` :
+    pct >= 65 ? `Good Understanding! ${userScore} / ${total} (${pct}%)` :
+    `Review Recommended: ${userScore} / ${total} (${pct}%)`;
+
+  document.getElementById('resultSubtitle').textContent =
+    pct >= 85 ? 'You have demonstrated complete mastery of binary/hex/decimal conversions, logic gate truth tables, and C bitwise register manipulations!' :
+    'Practice more with the interactive converters and logic gate truth tables above to solidify tricky edge cases.';
+
+  const fg = document.getElementById('scoreCircleFg');
+  const offset = 377 - (377 * pct / 100);
+  setTimeout(() => { fg.style.strokeDashoffset = offset; }, 50);
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
